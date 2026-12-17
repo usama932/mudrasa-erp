@@ -33,7 +33,7 @@
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Admission Date') }}</dt>
-                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->admission_date?->format('M d, Y') ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->admission_date?->format('d/m/Y') ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Monthly Fee') }}</dt>
@@ -49,9 +49,15 @@
                             @endif
                         </dd>
                     </div>
+                    @if($student->residential_status === 'resident')
+                    <div>
+                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Hostel Charges') }}</dt>
+                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->hostel_charges !== null ? 'PKR ' . number_format((float) $student->hostel_charges, 0) : '—' }}</dd>
+                    </div>
+                    @endif
                     @if($student->residential_status === 'non_resident')
                     <div>
-                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Food at Madrasa') }}</dt>
+                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Day Meal at Madrasa') }}</dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-white">
                             @if($student->food_at_madrasa)
                                 <span class="badge badge-success">{{ bi('Yes – Eats at Madrasa') }}</span>
@@ -62,7 +68,7 @@
                     </div>
                     @if($student->food_at_madrasa && $student->food_charges)
                     <div>
-                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Food Charges') }}</dt>
+                        <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Day Meal Charges') }}</dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-white">PKR {{ number_format($student->food_charges, 0) }}</dd>
                     </div>
                     @endif
@@ -93,7 +99,7 @@
                     @if($student->leaving_date)
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Leaving Date') }}</dt>
-                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->leaving_date->format('M d, Y') }}</dd>
+                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->leaving_date->format('d/m/Y') }}</dd>
                     </div>
                     @endif
                     @if($student->status_remarks)
@@ -131,11 +137,11 @@
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Date of Birth') }}</dt>
-                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->date_of_birth?->format('M d, Y') ?? '—' }}</dd>
+                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->date_of_birth?->format('d/m/Y') ?? '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Age') }}</dt>
-                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->age ? $student->age . ' ' . bi('years') : '—' }}</dd>
+                        <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->currentAge() ? $student->currentAge() . ' ' . bi('years') : '—' }}</dd>
                     </div>
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Father Profession') }}</dt>
@@ -195,7 +201,7 @@
             @if($student->student_image)
             <x-card>
                 <x-slot name="title">{{ bi('Photo') }}</x-slot>
-                <img src="{{ Storage::url($student->student_image) }}" alt="{{ $student->student_name }}" class="w-full rounded-lg object-cover aspect-square">
+                <img src="{{ $student->photoUrl() }}" alt="{{ $student->student_name }}" class="w-full rounded-lg object-cover aspect-square">
             </x-card>
             @endif
 

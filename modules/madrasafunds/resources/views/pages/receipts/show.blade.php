@@ -26,7 +26,7 @@
         <x-slot name="title">{{ mf_bi('Receipt Information') }}</x-slot>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div><dt class="text-gray-500">{{ mf_bi('Receipt No.') }}</dt><dd class="font-mono font-semibold text-gray-900 dark:text-white">{{ $receipt->receipt_number }}</dd></div>
-            <div><dt class="text-gray-500">{{ mf_bi('Receipt Date') }}</dt><dd class="text-gray-900 dark:text-white">{{ $receipt->receipt_date?->format('F d, Y') }}</dd></div>
+            <div><dt class="text-gray-500">{{ mf_bi('Receipt Date') }}</dt><dd class="text-gray-900 dark:text-white">{{ $receipt->receipt_date?->format('d/m/Y') }}</dd></div>
             <div><dt class="text-gray-500">{{ mf_bi('Fund') }}</dt><dd class="text-gray-900 dark:text-white">{{ $receipt->fund?->name }}</dd></div>
             <div><dt class="text-gray-500">{{ mf_bi('Department') }}</dt><dd class="text-gray-900 dark:text-white">{{ $receipt->department?->name ?? '—' }}</dd></div>
             <div><dt class="text-gray-500">{{ mf_bi('Student') }}</dt><dd class="text-gray-900 dark:text-white">{{ $receipt->student?->name ?? '—' }}</dd></div>

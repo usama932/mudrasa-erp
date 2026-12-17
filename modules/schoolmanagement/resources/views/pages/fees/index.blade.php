@@ -75,7 +75,7 @@
                                         <span class="badge badge-danger ms-1">{{ bi('Cancelled') }}</span>
                                     @endif
                                 </td>
-                                <td class="px-3 py-1.5 ltr whitespace-nowrap">{{ $receipt->payment_date->format('d-m-Y') }}</td>
+                                <td class="px-3 py-1.5 ltr whitespace-nowrap">{{ $receipt->payment_date->format('d/m/Y') }}</td>
                                 <td class="px-3 py-1.5">
                                     <div class="font-medium">{{ $receipt->student?->student_name }}</div>
                                     <div class="text-xs text-gray-500">{{ $receipt->student?->schoolClass?->name }} · <span class="ltr">{{ $receipt->student?->admission_no }}</span></div>

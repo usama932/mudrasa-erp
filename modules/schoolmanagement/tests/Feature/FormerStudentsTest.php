@@ -47,7 +47,7 @@ test('former list shows only students who left, filterable by reason', function 
         ->assertOk()
         ->assertJsonCount(1, 'data')
         ->assertJsonPath('data.0.student_name', 'Graduate Kid')
-        ->assertJsonPath('data.0.leaving_date', '2026-03-01')
+        ->assertJsonPath('data.0.leaving_date', '01/03/2026')
         ->assertJsonPath('data.0.status_remarks', 'Hifz complete');
 });
 

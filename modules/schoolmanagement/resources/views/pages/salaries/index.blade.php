@@ -57,7 +57,7 @@
                                     <td class="px-2 py-1 text-end font-semibold tabular-nums">{{ $money($p->net) }}</td>
                                     <td class="px-2 py-1">
                                         <div class="flex gap-1">
-                                            <span class="badge badge-success">{{ bi('Paid') }} <span class="ltr">{{ $p->paid_on->format('d-m') }}</span></span>
+                                            <span class="badge badge-success">{{ bi('Paid') }} <span class="ltr">{{ $p->paid_on->format('d/m') }}</span></span>
                                             <a target="_blank" rel="noopener" href="{{ route('school.salaries.slip', $p->id) }}" class="btn btn-default btn-xs" title="{{ bi('Salary Slip') }}" aria-label="{{ bi('Salary Slip') }}">
                                                 <iconify-icon icon="lucide:printer" width="14" aria-hidden="true"></iconify-icon>
                                             </a>

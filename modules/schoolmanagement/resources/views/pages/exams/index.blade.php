@@ -29,11 +29,11 @@
                     </div>
                     <div>
                         <label class="form-label" for="exam-start">{{ bi('Start Date') }}</label>
-                        <input id="exam-start" name="start_date" type="date" class="form-control" value="{{ old('start_date') }}">
+                        <x-inputs.date-picker id="exam-start" name="start_date" :value="old('start_date')" />
                     </div>
                     <div>
                         <label class="form-label" for="exam-end">{{ bi('End Date') }}</label>
-                        <input id="exam-end" name="end_date" type="date" class="form-control" value="{{ old('end_date') }}">
+                        <x-inputs.date-picker id="exam-end" name="end_date" :value="old('end_date')" />
                     </div>
                     <button type="submit" class="btn btn-primary">
                         <iconify-icon icon="lucide:plus" width="16" aria-hidden="true"></iconify-icon>
@@ -70,7 +70,7 @@
                                 <td class="px-3 py-1 font-medium">{{ $exam->name }}</td>
                                 <td class="px-3 py-1">{{ $exam->schoolClass?->name }}</td>
                                 <td class="px-3 py-1 ltr">{{ $exam->session }}</td>
-                                <td class="px-3 py-1 ltr whitespace-nowrap">{{ $exam->start_date?->format('d-m-Y') }}</td>
+                                <td class="px-3 py-1 ltr whitespace-nowrap">{{ $exam->start_date?->format('d/m/Y') }}</td>
                                 <td class="px-3 py-1">
                                     <div class="flex flex-wrap gap-1">
                                         @can('school_exam.marks')

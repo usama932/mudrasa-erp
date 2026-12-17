@@ -29,7 +29,7 @@
     @foreach (['ادا کنندہ کی کاپی', bi('Office Copy')] as $copyLabel)
         <x-receipt.slip
             :number="$voucher->voucher_no"
-            :date="$voucher->date->format('d-m-Y')"
+            :date="$voucher->date->format('d/m/Y')"
             :name="$voucher->party"
             :purpose="$purpose"
             :amount="$voucher->amount"

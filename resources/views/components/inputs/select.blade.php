@@ -10,7 +10,13 @@
 ])
 <div>
     @if($label)
-        <label class="form-label" for="{{ $name }}">{{ $label }}</label>
+        <label class="form-label" for="{{ $name }}">
+            {{ $label }}
+
+            @if($required)
+                <span class="text-red-500">*</span>
+            @endif
+        </label>
     @endif
     <select
         name="{{ $name }}"

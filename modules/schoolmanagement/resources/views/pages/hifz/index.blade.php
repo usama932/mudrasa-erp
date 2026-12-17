@@ -14,7 +14,7 @@
                 </div>
                 <div>
                     <label class="form-label" for="hifz-date">{{ bi('Date') }}</label>
-                    <input id="hifz-date" type="date" name="date" class="form-control" value="{{ $date }}" max="{{ now()->toDateString() }}">
+                    <x-inputs.date-picker id="hifz-date" name="date" :value="$date" :max="now()->toDateString()" />
                 </div>
                 <button type="submit" class="btn btn-primary">
                     <iconify-icon icon="lucide:list-checks" width="16" aria-hidden="true"></iconify-icon>
@@ -65,7 +65,7 @@
                                             @else
                                                 <span class="font-medium text-gray-900 dark:text-white">{{ $s->student_name }}</span>
                                             @endcan
-                                            <div class="text-xs text-gray-500">{{ bi('Paras') }}: <span class="tabular-nums">{{ $s->para_quantity ?? '-' }}</span></div>
+                                            <div class="text-xs text-gray-500">{{ bi('Paras') }}: <span class="tabular-nums">{{ $s->para_quantity ?? '-' }}</span>@if ($s->para_detail) · {{ $s->para_detail }}@endif</div>
                                         </td>
                                         @foreach (['sabaq', 'sabqi', 'manzil'] as $field)
                                             <td class="px-2 py-1">

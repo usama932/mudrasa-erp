@@ -4,12 +4,14 @@
     studentId: null,
     studentName: '',
     value: '',
+    detail: '',
     error: '',
     init() {
         window.addEventListener('open-para-quantity-modal', (event) => {
             this.studentId = event.detail.id;
             this.studentName = event.detail.name;
             this.value = event.detail.value ?? '';
+            this.detail = event.detail.detail ?? '';
             this.error = '';
             this.open = true;
         });
@@ -26,7 +28,7 @@
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
                 },
-                body: JSON.stringify({ para_quantity: this.value }),
+                body: JSON.stringify({ para_quantity: this.value, para_detail: this.detail }),
             });
 
             const data = await response.json();
@@ -37,7 +39,7 @@
             }
 
             this.open = false;
-            window.__currentDt?.updateRow(this.studentId, { para_quantity: data.para_quantity });
+            window.__currentDt?.updateRow(this.studentId, { para_quantity: data.para_quantity, para_detail: data.para_detail });
         } catch (e) {
             this.error = '{{ bi('Something went wrong.') }}';
         } finally {
@@ -63,6 +65,17 @@
             step="0.5"
             class="form-control"
             x-model="value"
+            @keydown.enter="save()"
+        >
+
+        <label class="form-label mt-4" for="para-detail-input">{{ bi('Para Detail') }}</label>
+        <input
+            id="para-detail-input"
+            type="text"
+            maxlength="100"
+            class="form-control"
+            placeholder="{{ bi('e.g. a quarter of para 16') }}"
+            x-model="detail"
             @keydown.enter="save()"
         >
 

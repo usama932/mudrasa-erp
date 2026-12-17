@@ -221,11 +221,12 @@ class FeeController extends SchoolManagementController
                 'phone_no' => $student->phone_no ?? '',
                 'monthly_fee' => $charge['monthly_fee'],
                 'food_charges' => $charge['food_charges'],
+                'hostel_charges' => $charge['hostel_charges'],
             ],
             'dues' => $this->feeService->dues($student),
             'last_receipt' => $lastReceipt ? [
                 'receipt_no' => $lastReceipt->receipt_no,
-                'date' => $lastReceipt->payment_date->format('d-m-Y'),
+                'date' => $lastReceipt->payment_date->format('d/m/Y'),
                 'amount' => (float) $lastReceipt->amount_paid,
                 'url' => route('school.fees.receipt', $lastReceipt->id),
             ] : null,

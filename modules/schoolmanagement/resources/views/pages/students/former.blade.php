@@ -114,7 +114,7 @@
             actions = actions.replace('</div>', `<button type="button" class="btn btn-success btn-xs" onclick="schoolReadmit(${Number(item.id)})">{{ bi('Re-admit') }}</button></div>`);
             @endcan
             return `<tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                <td class="px-3 py-1.5 font-medium">${e(item.student_name)}</td>
+                <td class="px-3 py-1.5 font-medium"><div class="flex items-center gap-2">${SchoolDatatable.photo(item.photo_url)}<span>${e(item.student_name)}</span></div></td>
                 <td class="px-3 py-1.5">${e(item.father_name)}</td>
                 <td class="px-3 py-1.5 text-gray-500">${e(item.admission_no)}</td>
                 <td class="px-3 py-1.5">${e(item.class_name)}</td>

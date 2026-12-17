@@ -14,7 +14,7 @@
                 <div><b>{{ bi('Employee ID') }}:</b> <span class="ltr">{{ $payment->teacher?->employee_id }}</span></div>
                 <div><b>{{ bi('Designation') }}:</b> {{ $payment->teacher?->designation }}</div>
                 <div><b>{{ bi('Month') }}:</b> <span class="ltr">{{ $payment->month }}</span></div>
-                <div><b>{{ bi('Paid On') }}:</b> <span class="ltr">{{ $payment->paid_on->format('d-m-Y') }}</span></div>
+                <div><b>{{ bi('Paid On') }}:</b> <span class="ltr">{{ $payment->paid_on->format('d/m/Y') }}</span></div>
                 <div><b>{{ bi('Payment Method') }}:</b> {{ $methods[$payment->method] ?? $payment->method }}</div>
             </div>
 

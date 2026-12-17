@@ -1,7 +1,7 @@
 {{--
     Popup to set the monthly fee of one student, or of several at once.
     Open it with an `open-fee-modal` window event:
-    { ids: [1], name: 'Ali', fee: 3000, food: 500 }  (food: null when the student does not pay for food)
+    { ids: [1], name: 'Ali', fee: 3000, food: 500, hostel: null }  (food / hostel: null when the student does not pay for it)
     After saving it fires `fees-saved` with the changed rows, so the page updates without reloading.
 --}}
 <div x-data="{
@@ -11,6 +11,7 @@
     name: '',
     fee: '',
     food: null,
+    hostel: null,
     fromMonth: '{{ now()->format('Y-m') }}',
     error: '',
     show(detail) {
@@ -18,6 +19,7 @@
         this.name = detail.name;
         this.fee = detail.fee ?? '';
         this.food = detail.food ?? null;
+        this.hostel = detail.hostel ?? null;
         this.fromMonth = '{{ now()->format('Y-m') }}';
         this.error = '';
         this.open = true;
@@ -30,6 +32,7 @@
 
         const row = { monthly_fee: this.fee };
         if (this.food !== null) row.food_charges = this.food;
+        if (this.hostel !== null) row.hostel_charges = this.hostel;
 
         try {
             const response = await fetch('{{ route('school.fees.sheet.update') }}', {
@@ -49,7 +52,7 @@
             }
 
             this.open = false;
-            (data.rows || []).forEach(row => window.__currentDt?.updateRow(row.id, { monthly_fee: row.fee, food_charges: row.pays_food ? row.food : null }));
+            (data.rows || []).forEach(row => window.__currentDt?.updateRow(row.id, { monthly_fee: row.fee, food_charges: row.pays_food ? row.food : null, hostel_charges: row.pays_hostel ? row.hostel : null }));
             window.dispatchEvent(new CustomEvent('fees-saved', { detail: data.rows || [] }));
             window.showToast?.('success', data.message, this.name);
         } catch (e) {
@@ -73,8 +76,13 @@
             </div>
 
             <div x-show="food !== null">
-                <label class="form-label" for="fee-modal-food">{{ bi('Food Charges (PKR)') }}</label>
+                <label class="form-label" for="fee-modal-food">{{ bi('Day Meal Charges (PKR)') }}</label>
                 <input id="fee-modal-food" type="number" min="0" step="any" class="form-control" x-model="food" @keydown.enter.prevent="save()">
+            </div>
+
+            <div x-show="hostel !== null">
+                <label class="form-label" for="fee-modal-hostel">{{ bi('Hostel Charges (PKR)') }}</label>
+                <input id="fee-modal-hostel" type="number" min="0" step="any" class="form-control" x-model="hostel" @keydown.enter.prevent="save()">
             </div>
 
             <div>

@@ -34,7 +34,7 @@
     </style>
 
     <img class="banner" src="{{ asset($letterhead['banner']) }}" alt="{{ config('receipt.title_text') }}">
-    <div class="doc-title">{{ $title }} — {{ $exam->name }} @if ($exam->session) <bdi>{{ $exam->session }}</bdi> @endif · <bdi>{{ $exam->exam_date->format('d-m-Y') }}</bdi></div>
+    <div class="doc-title">{{ $title }} — {{ $exam->name }} @if ($exam->session) <bdi>{{ $exam->session }}</bdi> @endif · <bdi>{{ $exam->exam_date->format('d/m/Y') }}</bdi></div>
 
     @if ($report === 'list')
         <table>
@@ -63,7 +63,7 @@
                         <td class="num"><bdi>{{ $row['admission_no'] }}</bdi></td>
                         <td>{{ $row['name'] }}</td>
                         <td><bdi>{{ $row['class'] }}</bdi></td>
-                        <td class="num">{{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}</td>
+                        <td class="num">{{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}@if ($row['para_detail'])<br><small>{{ $row['para_detail'] }}</small>@endif</td>
                         @foreach ($totals as $subject)
                             @php $cell = $row['subjects'][$subject['id']]; @endphp
                             <td class="num">{{ $cell['obtained'] === null ? '—' : $fmt($cell['obtained']) }}</td>
@@ -106,7 +106,7 @@
                         <tr>
                             <td class="num">{{ $loop->iteration }}</td>
                             <td>{{ $row['name'] }}</td>
-                            <td class="num">{{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}</td>
+                            <td class="num">{{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}@if ($row['para_detail'])<br><small>{{ $row['para_detail'] }}</small>@endif</td>
                             @foreach ($obtained as $value)
                                 <td class="num">{{ $value === null ? '—' : $fmt($value) }}</td>
                             @endforeach

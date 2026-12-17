@@ -47,7 +47,7 @@ class HifzExamService
             ->orderBy('class_id')
             ->orderBy('student_name')
             ->with('campus:id,name')
-            ->get(['id', 'campus_id', 'student_name', 'father_name', 'admission_no', 'class_id', 'para_quantity'])
+            ->get(['id', 'campus_id', 'student_name', 'father_name', 'admission_no', 'class_id', 'para_quantity', 'para_detail'])
             ->toBase()
             ->map(fn (Student $s) => $this->row($s, $entries->get($s->id), $structure, $classNames));
     }
@@ -56,7 +56,7 @@ class HifzExamService
      * Save what changed for one student. Subjects not sent stay as they are, so
      * two teachers can mark different subjects of the same student.
      *
-     * @param  array{paras?: ?float, is_absent?: bool, gardan?: bool, marks?: array<int|string, array<int, mixed>>}  $data
+     * @param  array{paras?: ?float, para_detail?: ?string, is_absent?: bool, gardan?: bool, marks?: array<int|string, array<int, mixed>>}  $data
      * @return array<string, mixed> the student's fresh roster row
      */
     public function saveRow(HifzExam $exam, int $studentId, array $data, ?int $campusId, ?int $userId): array
@@ -126,7 +126,7 @@ class HifzExamService
     }
 
     /**
-     * @param  array{paras?: ?float, is_absent?: bool, gardan?: bool, marks?: array<int|string, array<int, mixed>>}  $data
+     * @param  array{paras?: ?float, para_detail?: ?string, is_absent?: bool, gardan?: bool, marks?: array<int|string, array<int, mixed>>}  $data
      */
     private function storeRow(HifzExam $exam, int $studentId, array $data, ?int $campusId, ?int $userId): void
     {
@@ -140,14 +140,17 @@ class HifzExamService
             $entry->class_id ??= $student->class_id;
             $entry->updated_by = $userId;
 
-            if (array_key_exists('paras', $data)) {
-                $entry->paras = $data['paras'];
-                // An old exam must not overwrite what the student has reached since.
-                if (! HifzExam::query()->whereDate('exam_date', '>', $exam->exam_date->toDateString())->exists()) {
-                    $student->update(['para_quantity' => $data['paras']]);
-                }
-            } elseif ($entry->paras === null && $student->para_quantity !== null) {
-                $entry->paras = (float) $student->para_quantity;
+            $before = $this->parasOf($student, $entry);
+            $changed = array_intersect_key($data, ['paras' => true, 'para_detail' => true]) !== [];
+            $entry->paras = array_key_exists('paras', $data) ? $data['paras'] : $before['paras'];
+            // The old detail does not describe a new number of paras.
+            $entry->para_detail = array_key_exists('para_detail', $data)
+                ? $data['para_detail']
+                : ($entry->paras === $before['paras'] ? $before['para_detail'] : null);
+
+            // An old exam must not overwrite what the student has reached since.
+            if ($changed && ! HifzExam::query()->whereDate('exam_date', '>', $exam->exam_date->toDateString())->exists()) {
+                $student->update(['para_quantity' => $entry->paras, 'para_detail' => $entry->para_detail]);
             }
 
             foreach (['is_absent', 'gardan'] as $flag) {
@@ -176,13 +179,30 @@ class HifzExamService
     }
 
     /**
+     * Paras of the exam, or of the student while the exam has none of its own.
+     *
+     * @return array{paras: ?float, para_detail: ?string}
+     */
+    private function parasOf(Student $student, ?HifzExamEntry $entry): array
+    {
+        $now = $student->para_quantity === null ? null : (float) $student->para_quantity;
+        $paras = $entry?->paras ?? $now;
+
+        return [
+            'paras' => $paras,
+            // The student's detail may be written later; it counts while the number is the same.
+            'para_detail' => $entry?->para_detail ?? ($paras === $now ? $student->para_detail : null),
+        ];
+    }
+
+    /**
      * @param  array<string, mixed>  $structure
      * @param  Collection<int, string>  $classNames
      * @return array<string, mixed>
      */
     private function row(Student $student, ?HifzExamEntry $entry, array $structure, Collection $classNames): array
     {
-        $paras = $entry?->paras ?? ($student->para_quantity === null ? null : (float) $student->para_quantity);
+        ['paras' => $paras, 'para_detail' => $paraDetail] = $this->parasOf($student, $entry);
         $category = HifzExamSetupService::categoryFor($paras, $structure['categories']);
         $absent = (bool) $entry?->is_absent;
         $classId = $entry?->class_id ?? $student->class_id;
@@ -213,6 +233,7 @@ class HifzExamService
             'class_id' => $classId,
             'class' => $classNames->get($classId),
             'paras' => $paras,
+            'para_detail' => $paraDetail,
             'category_id' => $category['id'] ?? null,
             'category' => $category ? $category['from'] . '–' . $category['to'] : null,
             'is_absent' => $absent,

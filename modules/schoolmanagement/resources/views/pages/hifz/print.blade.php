@@ -10,7 +10,7 @@
         <div><b>{{ bi('Father Name') }}:</b> {{ $student->father_name }}</div>
         <div><b>{{ bi('Class') }}:</b> {{ $student->schoolClass?->name }}</div>
         <div><b>{{ bi('Admission No.') }}:</b> <span class="ltr">{{ $student->admission_no }}</span></div>
-        <div><b>{{ bi('Paras') }}:</b> {{ $student->para_quantity ?? '-' }}</div>
+        <div><b>{{ bi('Paras') }}:</b> {{ $student->para_quantity ?? '-' }}@if ($student->para_detail) ({{ $student->para_detail }})@endif</div>
         <div>
             <b>{{ bi('Quality') }}:</b>
             @foreach ($summary as $quality => $count)

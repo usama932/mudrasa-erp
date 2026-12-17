@@ -93,15 +93,17 @@
                 statusLabel;
             @endcan
             const paraValue = (item.para_quantity !== null && item.para_quantity !== undefined) ? item.para_quantity : '-';
-            const detail = JSON.stringify({ id: item.id, name: item.student_name, value: item.para_quantity ?? null }).replace(/'/g, '&#39;');
+            const detail = e(JSON.stringify({ id: item.id, name: item.student_name, value: item.para_quantity ?? null, detail: item.para_detail ?? '' }));
+            const paraDetail = item.para_detail ? `<div class="mt-0.5 max-w-40 text-xs text-gray-500 dark:text-gray-400">${e(item.para_detail)}</div>` : '';
             const paraCell = @can('school_student.edit')
                 `<button type="button" class="btn btn-default btn-xs" title="{{ bi('Update Para Quantity') }}" onclick='window.dispatchEvent(new CustomEvent("open-para-quantity-modal", { detail: ${detail} }))'>${paraValue} <iconify-icon icon="lucide:pencil" width="12" aria-hidden="true"></iconify-icon></button>`;
             @else
                 `${paraValue}`;
             @endcan
             const feeText = Number(item.monthly_fee).toLocaleString('en-US')
-                + (item.food_charges ? ` + ${Number(item.food_charges).toLocaleString('en-US')} {{ bi('Food') }}` : '');
-            const feeDetail = JSON.stringify({ ids: [item.id], name: item.student_name, fee: item.monthly_fee, food: item.food_charges }).replace(/'/g, '&#39;');
+                + (item.food_charges ? ` + ${Number(item.food_charges).toLocaleString('en-US')} {{ bi('Food') }}` : '')
+                + (item.hostel_charges ? ` + ${Number(item.hostel_charges).toLocaleString('en-US')} {{ bi('Hostel') }}` : '');
+            const feeDetail = JSON.stringify({ ids: [item.id], name: item.student_name, fee: item.monthly_fee, food: item.food_charges, hostel: item.hostel_charges }).replace(/'/g, '&#39;');
             const feeCell = @can('school_fee.set')
                 `<button type="button" class="btn btn-default btn-xs" title="{{ bi('Edit Fee') }}" onclick='window.dispatchEvent(new CustomEvent("open-fee-modal", { detail: ${feeDetail} }))'>${feeText} <iconify-icon icon="lucide:pencil" width="12" aria-hidden="true"></iconify-icon></button>`;
             @else
@@ -128,14 +130,14 @@
             actions = actions.replace('</div>', `<button type="button" class="btn btn-default btn-xs" title="{{ bi('Record Leaving') }}" aria-label="{{ bi('Record Leaving') }}" onclick='window.dispatchEvent(new CustomEvent("open-leave-modal", { detail: ${detail} }))'><iconify-icon icon="lucide:log-out" width="14" aria-hidden="true"></iconify-icon></button></div>`);
             @endcan
             return `<tr class="border-b border-gray-100 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700/50">
-                <td class="px-3 py-1.5 font-medium">${e(item.student_name)}</td>
+                <td class="px-3 py-1.5 font-medium"><div class="flex items-center gap-2">${SchoolDatatable.photo(item.photo_url)}<span>${e(item.student_name)}</span></div></td>
                 <td class="px-3 py-1.5">${e(item.father_name)}</td>
                 <td class="px-3 py-1.5 text-gray-500">${e(item.admission_no)}</td>
                 <td class="px-3 py-1.5">${e(item.campus_name)}</td>
                 <td class="px-3 py-1.5">${e(item.class_name)}</td>
                 <td class="px-3 py-1.5 ltr">${e(item.phone_no)}</td>
                 <td class="px-3 py-1.5 tabular-nums">${feeCell}</td>
-                <td class="px-3 py-1.5">${paraCell}</td>
+                <td class="px-3 py-1.5">${paraCell}${paraDetail}</td>
                 <td class="px-3 py-1.5">${statusBadge}</td>
                 <td class="px-3 py-1.5">${actions}</td>
             </tr>`;

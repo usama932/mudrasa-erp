@@ -108,11 +108,11 @@ class StudentService extends BaseService
         return $student->fresh();
     }
 
-    public function updateParaQuantity(int $studentId, float $paraQuantity): Student
+    public function updateParaQuantity(int $studentId, float $paraQuantity, ?string $paraDetail = null): Student
     {
         /** @var Student $student */
         $student = Student::findOrFail($studentId);
-        $student->update(['para_quantity' => $paraQuantity]);
+        $student->update(['para_quantity' => $paraQuantity, 'para_detail' => $paraDetail]);
 
         return $student->fresh();
     }
@@ -132,7 +132,7 @@ class StudentService extends BaseService
             'b_form_no', 'father_cnic', 'current_address', 'permanent_address',
             'date_of_birth', 'age', 'education_level', 'father_profession',
             'designation', 'monthly_fee', 'phone_no', 'whatsapp_no',
-            'residential_status', 'food_at_madrasa', 'food_charges',
+            'residential_status', 'food_at_madrasa', 'food_charges', 'hostel_charges',
             'guardian1_name', 'guardian1_relation', 'guardian1_phone',
             'guardian2_name', 'guardian2_relation', 'guardian2_phone',
             'agreement_date', 'status', 'enrollment_status', 'leaving_date', 'status_remarks',

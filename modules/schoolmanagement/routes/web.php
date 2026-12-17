@@ -41,6 +41,7 @@ Route::middleware(['auth', 'verified'])
         Route::get('students/data', [StudentController::class,      'data'])->name('students.data');
         Route::patch('students/{student}/para-quantity', [StudentController::class, 'updateParaQuantity'])->name('students.para-quantity.update');
         Route::patch('students/{student}/status', [StudentController::class, 'updateStatus'])->name('students.status.update');
+        Route::get('students/{student}/photo', [StudentController::class, 'photo'])->name('students.photo');
         Route::get('students/former', [StudentController::class, 'former'])->name('students.former');
         Route::patch('students/{student}/leave', [StudentController::class, 'recordLeaving'])->name('students.leave');
         Route::patch('students/{student}/readmit', [StudentController::class, 'readmit'])->name('students.readmit');

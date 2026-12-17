@@ -62,7 +62,7 @@
                 <tr>
                     <td>{{ bi('Exam Date') }}</td>
                     @foreach ($papers as $paper)
-                        <td class="num"><span class="ltr">{{ $exam->exam_date->format('d-m-Y') }}</span></td>
+                        <td class="num"><span class="ltr">{{ $exam->exam_date->format('d/m/Y') }}</span></td>
                     @endforeach
                 </tr>
             </tbody>

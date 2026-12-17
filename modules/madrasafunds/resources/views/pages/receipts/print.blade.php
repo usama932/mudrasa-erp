@@ -11,7 +11,7 @@
     @foreach (['ادا کنندہ کی کاپی', 'دفتر کی کاپی'] as $copyLabel)
         <x-receipt.slip
             :number="$receipt->receipt_number"
-            :date="$receipt->receipt_date?->format('d-m-Y')"
+            :date="$receipt->receipt_date?->format('d/m/Y')"
             :name="$receipt->student?->name ?? $receipt->donor_name"
             :purpose="$purpose"
             :amount="$receipt->amount"

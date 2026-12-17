@@ -45,6 +45,7 @@ class Student extends Model
         'age',
         'education_level',
         'para_quantity',
+        'para_detail',
         'father_profession',
         'designation',
         'monthly_fee',
@@ -53,6 +54,7 @@ class Student extends Model
         'residential_status',
         'food_at_madrasa',
         'food_charges',
+        'hostel_charges',
         'guardian1_name',
         'guardian1_relation',
         'guardian1_phone',
@@ -77,6 +79,7 @@ class Student extends Model
             'leaving_date' => 'date',
             'monthly_fee' => 'decimal:2',
             'food_charges' => 'decimal:2',
+            'hostel_charges' => 'decimal:2',
             'para_quantity' => 'decimal:1',
             'status' => 'boolean',
             'food_at_madrasa' => 'boolean',
@@ -86,6 +89,22 @@ class Student extends Model
     public function isEnrolled(): bool
     {
         return $this->enrollment_status === 'enrolled';
+    }
+
+    /** Age in full years today; the saved age is used only when the date of birth is unknown. */
+    public function currentAge(): ?int
+    {
+        $age = $this->date_of_birth ? $this->date_of_birth->age : (int) $this->age;
+
+        return $age >= 1 ? $age : null;
+    }
+
+    /** Link to the photo; it changes with the file so browsers never show an old photo. */
+    public function photoUrl(): ?string
+    {
+        return $this->student_image
+            ? route('school.students.photo', ['student' => $this->id, 'v' => substr(md5($this->student_image), 0, 8)])
+            : null;
     }
 
     public function campus(): BelongsTo

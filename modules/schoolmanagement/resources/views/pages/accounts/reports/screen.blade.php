@@ -15,12 +15,12 @@
                 @isset($from)
                     <div>
                         <label class="form-label" for="r-from">{{ bi('From') }}</label>
-                        <input id="r-from" type="date" name="from" value="{{ $from }}" class="form-control">
+                        <x-inputs.date-picker id="r-from" name="from" :value="$from" />
                     </div>
                 @endisset
                 <div>
                     <label class="form-label" for="r-to">{{ isset($from) ? bi('To') : bi('As of') }}</label>
-                    <input id="r-to" type="date" name="to" value="{{ $to }}" class="form-control">
+                    <x-inputs.date-picker id="r-to" name="to" :value="$to" />
                 </div>
                 @if (array_key_exists('fundId', get_defined_vars()))
                     <div>

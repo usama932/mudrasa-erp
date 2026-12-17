@@ -80,7 +80,7 @@ class SchoolClassController extends SchoolManagementController
             'campus_name' => $c->campus?->name ?? '-',
             'department_name' => $c->department?->name ?? '-',
             'status' => $c->status,
-            'created_at' => $c->created_at?->format('Y-m-d'),
+            'created_at' => $c->created_at?->format('d/m/Y'),
         ]);
 
         return response()->json([

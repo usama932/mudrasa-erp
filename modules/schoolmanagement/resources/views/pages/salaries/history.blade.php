@@ -46,7 +46,7 @@
                                 <td class="px-3 py-1 text-end tabular-nums">{{ $money($p->allowances) }}</td>
                                 <td class="px-3 py-1 text-end tabular-nums">{{ $money($p->deductions) }}</td>
                                 <td class="px-3 py-1 text-end font-semibold tabular-nums">{{ $money($p->net) }}</td>
-                                <td class="px-3 py-1 ltr">{{ $p->paid_on->format('d-m-Y') }}</td>
+                                <td class="px-3 py-1 ltr">{{ $p->paid_on->format('d/m/Y') }}</td>
                                 <td class="px-3 py-1">{{ $methods[$p->method] ?? $p->method }}</td>
                                 <td class="px-3 py-1">
                                     <a target="_blank" rel="noopener" href="{{ route('school.salaries.slip', $p->id) }}" class="btn btn-default btn-xs">

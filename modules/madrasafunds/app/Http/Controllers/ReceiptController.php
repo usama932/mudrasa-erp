@@ -86,7 +86,7 @@ class ReceiptController extends MadrasaFundsController
         $data = $paginated->getCollection()->map(fn (Receipt $r) => [
             'id' => $r->id,
             'receipt_number' => $r->receipt_number,
-            'receipt_date' => $r->receipt_date?->format('Y-m-d'),
+            'receipt_date' => $r->receipt_date?->format('d/m/Y'),
             'fund_name' => $r->fund?->name ?? '-',
             'department_name' => $r->department?->name ?? '-',
             'payer' => $r->student?->name ?? $r->donor_name ?? '-',

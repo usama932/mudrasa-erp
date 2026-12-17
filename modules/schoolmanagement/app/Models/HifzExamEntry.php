@@ -14,7 +14,7 @@ class HifzExamEntry extends Model
 {
     protected $table = 'school_hifz_exam_entries';
 
-    protected $fillable = ['exam_id', 'student_id', 'class_id', 'paras', 'is_absent', 'gardan', 'marks', 'updated_by'];
+    protected $fillable = ['exam_id', 'student_id', 'class_id', 'paras', 'para_detail', 'is_absent', 'gardan', 'marks', 'updated_by'];
 
     protected function casts(): array
     {

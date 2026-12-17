@@ -13,7 +13,7 @@
     <tbody>
         @forelse ($records as $record)
             <tr class="border-b border-gray-100 dark:border-gray-700">
-                <td class="px-3 py-1 ltr whitespace-nowrap">{{ $record->date->format('d-m-Y') }}</td>
+                <td class="px-3 py-1 ltr whitespace-nowrap">{{ $record->date->format('d/m/Y') }}</td>
                 <td class="px-3 py-1">{{ $record->sabaq ?? '—' }}</td>
                 <td class="px-3 py-1">{{ $record->sabqi ?? '—' }}</td>
                 <td class="px-3 py-1">{{ $record->manzil ?? '—' }}</td>

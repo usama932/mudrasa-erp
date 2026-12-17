@@ -2,8 +2,9 @@
     @php
         $canSet = auth()->user()->can('school_fee.set');
         $hasFood = $rows->contains('pays_food', true);
+        $hasHostel = $rows->contains('pays_hostel', true);
         $money = fn ($v) => number_format((float) $v, 0);
-        $expected = (float) $rows->sum(fn ($r) => $r['fee'] + $r['food']);
+        $expected = (float) $rows->sum(fn ($r) => $r['fee'] + $r['food'] + $r['hostel']);
     @endphp
 
     <div class="flex flex-col gap-4"
@@ -12,8 +13,8 @@
              expense: {{ (float) $expense }},
              money(v) { return Math.round(v).toLocaleString('en-US'); },
              sum(key) { return this.rows.reduce((total, row) => total + row[key], 0); },
-             get expected() { return this.sum('fee') + this.sum('food'); },
-             edit(row) { this.$dispatch('open-fee-modal', { ids: [row.id], name: row.name, fee: row.fee, food: row.pays_food ? row.food : null }); },
+             get expected() { return this.sum('fee') + this.sum('food') + this.sum('hostel'); },
+             edit(row) { this.$dispatch('open-fee-modal', { ids: [row.id], name: row.name, fee: row.fee, food: row.pays_food ? row.food : null, hostel: row.pays_hostel ? row.hostel : null }); },
              apply(saved) {
                  const byId = Object.fromEntries(saved.map(row => [row.id, row]));
                  this.rows = this.rows.map(row => byId[row.id] ?? row);
@@ -89,7 +90,12 @@
                                 <th class="text-start px-3 py-2">{{ bi('Class') }}</th>
                                 <th class="text-start px-3 py-2">{{ bi('Monthly Fee') }}</th>
                                 @if ($hasFood)
-                                    <th class="text-start px-3 py-2">{{ bi('Food Charges') }}</th>
+                                    <th class="text-start px-3 py-2">{{ bi('Day Meal Charges') }}</th>
+                                @endif
+                                @if ($hasHostel)
+                                    <th class="text-start px-3 py-2">{{ bi('Hostel Charges') }}</th>
+                                @endif
+                                @if ($hasFood || $hasHostel)
                                     <th class="text-start px-3 py-2">{{ bi('Total') }}</th>
                                 @endif
                                 <th class="text-start px-3 py-2">{{ bi('Received for this month') }}</th>
@@ -111,7 +117,12 @@
                                     <td class="px-3 py-1 font-semibold tabular-nums" x-text="money(row.fee)"></td>
                                     @if ($hasFood)
                                         <td class="px-3 py-1 tabular-nums" x-text="row.pays_food ? money(row.food) : '—'"></td>
-                                        <td class="px-3 py-1 font-semibold tabular-nums" x-text="money(row.fee + row.food)"></td>
+                                    @endif
+                                    @if ($hasHostel)
+                                        <td class="px-3 py-1 tabular-nums" x-text="row.pays_hostel ? money(row.hostel) : '—'"></td>
+                                    @endif
+                                    @if ($hasFood || $hasHostel)
+                                        <td class="px-3 py-1 font-semibold tabular-nums" x-text="money(row.fee + row.food + row.hostel)"></td>
                                     @endif
                                     <td class="px-3 py-1 tabular-nums" x-text="money(row.paid)"></td>
                                     <td class="px-3 py-1 tabular-nums" :class="row.remaining > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'" x-text="money(row.remaining)"></td>

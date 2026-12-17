@@ -22,6 +22,7 @@ class SaveFeeSheetRequest extends FormRequest
             'fees' => ['required', 'array'],
             'fees.*.monthly_fee' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'fees.*.food_charges' => ['sometimes', 'required', 'numeric', 'min:0', 'max:9999999'],
+            'fees.*.hostel_charges' => ['sometimes', 'required', 'numeric', 'min:0', 'max:9999999'],
         ];
     }
 
@@ -38,7 +39,8 @@ class SaveFeeSheetRequest extends FormRequest
         return [
             'from_month' => bi('Applies from month'),
             'fees.*.monthly_fee' => bi('Monthly Fee'),
-            'fees.*.food_charges' => bi('Food Charges'),
+            'fees.*.food_charges' => bi('Day Meal Charges'),
+            'fees.*.hostel_charges' => bi('Hostel Charges'),
         ];
     }
 }

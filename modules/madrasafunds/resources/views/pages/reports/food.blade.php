@@ -28,7 +28,7 @@
                             <td class="px-3 py-1.5 font-mono text-gray-900 dark:text-white">
                                 <a href="{{ route('admin.madrasafunds.receipts.show', $receipt) }}" class="text-primary hover:underline">{{ $receipt->receipt_number }}</a>
                             </td>
-                            <td class="px-3 py-1.5 text-gray-500">{{ $receipt->receipt_date?->format('Y-m-d') }}</td>
+                            <td class="px-3 py-1.5 text-gray-500">{{ $receipt->receipt_date?->format('d/m/Y') }}</td>
                             <td class="px-3 py-1.5 text-gray-700 dark:text-gray-300">{{ $receipt->student?->name ?? '—' }}</td>
                             <td class="px-3 py-1.5 text-gray-500">{{ $receipt->student?->department?->name ?? '—' }}</td>
                             <td class="px-3 py-1.5 text-end text-gray-900 dark:text-white">PKR {{ number_format((float) $receipt->amount, 2) }}</td>

@@ -21,22 +21,23 @@ use Modules\SchoolManagement\Models\StudentFeeChange;
 class FeeRateService
 {
     /**
-     * The student's current monthly charge split into fee and food.
+     * The student's current monthly charge split into fee, food and hostel.
      *
-     * @return array{monthly_fee: float, food_charges: float, total: float}
+     * @return array{monthly_fee: float, food_charges: float, hostel_charges: float, total: float}
      */
     public function currentCharge(Student $student): array
     {
         return $this->charge(
             (float) $student->monthly_fee,
-            $this->paysForFood($student) ? (float) $student->food_charges : 0.0
+            $this->paysForFood($student) ? (float) $student->food_charges : 0.0,
+            $this->paysForHostel($student) ? (float) $student->hostel_charges : 0.0
         );
     }
 
     /**
      * The charge that applies to one month (Y-m).
      *
-     * @return array{monthly_fee: float, food_charges: float, total: float}
+     * @return array{monthly_fee: float, food_charges: float, hostel_charges: float, total: float}
      */
     public function chargeFor(Student $student, string $month): array
     {
@@ -49,7 +50,7 @@ class FeeRateService
             ->first(fn (StudentFeeChange $c) => $c->effective_from->format('Y-m') > $month);
 
         return $next
-            ? $this->charge((float) $next->old_monthly_fee, (float) $next->old_food_charges)
+            ? $this->charge((float) $next->old_monthly_fee, (float) $next->old_food_charges, (float) $next->old_hostel_charges)
             : $this->currentCharge($student);
     }
 
@@ -94,6 +95,7 @@ class FeeRateService
                     'effective_from' => $from->toDateString(),
                     'old_monthly_fee' => $before['monthly_fee'],
                     'old_food_charges' => $before['food_charges'],
+                    'old_hostel_charges' => $before['hostel_charges'],
                     'changed_by' => $userId,
                 ]);
             }
@@ -144,6 +146,8 @@ class FeeRateService
                 'pays_food' => $this->paysForFood($s),
                 'fee' => $charge['monthly_fee'],
                 'food' => $charge['food_charges'],
+                'pays_hostel' => $this->paysForHostel($s),
+                'hostel' => $charge['hostel_charges'],
                 'paid' => (float) $monthLines->sum('amount_paid'),
                 'remaining' => round(max($due - $settled, 0), 2),
             ];
@@ -153,7 +157,7 @@ class FeeRateService
     /**
      * Save the rows of the fee list that actually changed.
      *
-     * @param  array<int|string, array{monthly_fee: mixed, food_charges?: mixed}>  $rows  keyed by student id
+     * @param  array<int|string, array{monthly_fee: mixed, food_charges?: mixed, hostel_charges?: mixed}>  $rows  keyed by student id
      * @return int number of students whose charge changed
      */
     public function saveSheet(array $rows, string $fromMonth, ?int $campusId, ?int $userId): int
@@ -173,6 +177,9 @@ class FeeRateService
                 if ($this->paysForFood($student) && isset($row['food_charges'])) {
                     $attributes['food_charges'] = (float) $row['food_charges'];
                 }
+                if ($this->paysForHostel($student) && isset($row['hostel_charges'])) {
+                    $attributes['hostel_charges'] = (float) $row['hostel_charges'];
+                }
 
                 return $this->update($student, $attributes, $fromMonth, $userId);
             })->count();
@@ -188,10 +195,18 @@ class FeeRateService
     }
 
     /**
-     * @return array{monthly_fee: float, food_charges: float, total: float}
+     * Resident students pay for the hostel.
      */
-    private function charge(float $fee, float $food): array
+    public function paysForHostel(Student $student): bool
     {
-        return ['monthly_fee' => $fee, 'food_charges' => $food, 'total' => round($fee + $food, 2)];
+        return $student->residential_status === 'resident';
+    }
+
+    /**
+     * @return array{monthly_fee: float, food_charges: float, hostel_charges: float, total: float}
+     */
+    private function charge(float $fee, float $food, float $hostel): array
+    {
+        return ['monthly_fee' => $fee, 'food_charges' => $food, 'hostel_charges' => $hostel, 'total' => round($fee + $food + $hostel, 2)];
     }
 }

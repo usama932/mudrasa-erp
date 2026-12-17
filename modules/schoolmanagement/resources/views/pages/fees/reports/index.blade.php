@@ -111,7 +111,7 @@
                         <td class="px-3 py-2">{{ number_format((float) $payment->discount, 0) }}</td>
                         <td class="px-3 py-2">{{ number_format((float) $payment->balance, 0) }}</td>
                         <td class="px-3 py-2"><span class="badge {{ $statusClass }}">{{ $payment->status }}</span></td>
-                        <td class="px-3 py-2 text-gray-500">{{ $payment->payment_date->format('M d, Y') }}</td>
+                        <td class="px-3 py-2 text-gray-500">{{ $payment->payment_date->format('d/m/Y') }}</td>
                     </tr>
                     @empty
                     <tr><td colspan="10" class="text-center py-8 text-gray-500">{{ bi('No payments found.') }}</td></tr>

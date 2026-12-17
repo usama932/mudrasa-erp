@@ -17,6 +17,15 @@ class UpdateParaQuantityRequest extends FormRequest
     {
         return [
             'para_quantity' => ['required', 'numeric', 'min:0', 'max:30'],
+            'para_detail' => ['nullable', 'string', 'max:100'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'para_quantity' => bi('Para Quantity'),
+            'para_detail' => bi('Para Detail'),
         ];
     }
 }

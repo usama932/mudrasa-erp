@@ -37,7 +37,7 @@
                 </div>
                 <div>
                     <label class="form-label" for="att-date">{{ bi('Date') }}</label>
-                    <input id="att-date" type="date" name="date" class="form-control" value="{{ $date }}" max="{{ now()->toDateString() }}">
+                    <x-inputs.date-picker id="att-date" name="date" :value="$date" :max="now()->toDateString()" />
                 </div>
                 <button type="submit" class="btn btn-primary">
                     <iconify-icon icon="lucide:list-checks" width="16" aria-hidden="true"></iconify-icon>

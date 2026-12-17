@@ -11,7 +11,7 @@
                     </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="badge badge-primary">{{ bi('Paras') }}: <span class="tabular-nums">{{ $student->para_quantity ?? '-' }}</span></span>
+                    <span class="badge badge-primary">{{ bi('Paras') }}: <span class="tabular-nums">{{ $student->para_quantity ?? '-' }}</span>@if ($student->para_detail) ({{ $student->para_detail }})@endif</span>
                     @foreach ($summary as $quality => $count)
                         <span class="badge">{{ $qualities[$quality] }}: <span class="tabular-nums">{{ $count }}</span></span>
                     @endforeach

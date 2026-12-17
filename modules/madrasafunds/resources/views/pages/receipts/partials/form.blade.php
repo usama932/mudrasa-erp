@@ -26,9 +26,9 @@
     </div>
 
     <div class="col-span-2 md:col-span-1">
-        <x-inputs.input
+        <x-inputs.date-picker
             name="receipt_date"
-            type="date"
+            class="form-input"
             :label="mf_bi('Receipt Date')"
             :value="old('receipt_date', optional($receipt?->receipt_date)->format('Y-m-d') ?? now()->toDateString())"
             required

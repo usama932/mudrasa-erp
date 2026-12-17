@@ -15,7 +15,7 @@
                 <div><b>{{ bi('Class') }}:</b> {{ $exam->schoolClass?->name }}</div>
                 <div><b>{{ bi('Admission No.') }}:</b> <span class="ltr">{{ $row['student']->admission_no }}</span></div>
                 <div><b>{{ bi('Session') }}:</b> <span class="ltr">{{ $exam->session }}</span></div>
-                <div><b>{{ bi('Date') }}:</b> <span class="ltr">{{ $exam->start_date?->format('d-m-Y') }}</span></div>
+                <div><b>{{ bi('Date') }}:</b> <span class="ltr">{{ $exam->start_date?->format('d/m/Y') }}</span></div>
             </div>
 
             <table>

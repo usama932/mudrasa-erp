@@ -17,6 +17,7 @@ class SaveHifzExamRowRequest extends FormRequest
     {
         return [
             'paras' => ['sometimes', 'nullable', 'numeric', 'min:0', 'max:30'],
+            'para_detail' => ['sometimes', 'nullable', 'string', 'max:100'],
             'is_absent' => ['sometimes', 'boolean'],
             'gardan' => ['sometimes', 'boolean'],
             'marks' => ['sometimes', 'array'],
@@ -30,6 +31,7 @@ class SaveHifzExamRowRequest extends FormRequest
     {
         return [
             'paras' => bi('Para Quantity'),
+            'para_detail' => bi('Para Detail'),
             'marks.*.*' => bi('Marks'),
         ];
     }

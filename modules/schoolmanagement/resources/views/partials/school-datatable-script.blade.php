@@ -213,6 +213,12 @@ class SchoolDatatable {
         return String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
 
+    /** Small round photo; a person icon shows when there is no photo or it cannot be loaded. */
+    static photo(url) {
+        const img = url ? `<img src="${SchoolDatatable.e(url)}" alt="" loading="lazy" class="absolute inset-0 w-8 h-8 object-cover" onerror="this.remove()">` : '';
+        return `<span class="relative inline-flex items-center justify-center w-8 h-8 shrink-0 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700 text-gray-400"><iconify-icon icon="lucide:user" width="16" aria-hidden="true"></iconify-icon>${img}</span>`;
+    }
+
     static badge(active, label, activeClass = 'badge-success', inactiveClass = 'badge-default') {
         const cls = active ? activeClass : inactiveClass;
         return `<span class="badge ${cls}">${label}</span>`;

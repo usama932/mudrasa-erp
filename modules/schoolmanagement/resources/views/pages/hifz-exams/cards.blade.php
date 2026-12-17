@@ -30,6 +30,7 @@
     .bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--navy); margin-bottom: 1mm; line-height: 1.8; }
     .bar strong { font-size: 13px; color: var(--navy); }
     .bar span { font-size: 9px; color: var(--muted); }
+    .detail { font-size: 9px; color: var(--muted); line-height: 1.6; margin-bottom: 1mm; }
     .result { width: 100%; border-collapse: collapse; font-size: 10px; line-height: 1.75; }
     .result th { background: var(--navy); color: #fff; border: 1px solid var(--navy); font-weight: 600; }
     .result td { border: 1px solid var(--line); text-align: center; font-variant-numeric: tabular-nums; }
@@ -98,6 +99,9 @@
                         <strong>{{ $row['name'] }}</strong>
                         <span>{{ bi('Class') }}: <bdi>{{ $row['class'] }}</bdi> &nbsp; {{ bi('Admission No.') }}: <bdi>{{ $row['admission_no'] }}</bdi> &nbsp; {{ bi('Paras') }}: {{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}</span>
                     </div>
+                    @if ($row['para_detail'])
+                        <div class="detail">{{ bi('Para Detail') }}: {{ $row['para_detail'] }}</div>
+                    @endif
                     <table class="result">
                         <thead><tr><th>{{ bi('Subject') }}</th><th>{{ bi('Full marks') }}</th><th>{{ bi('Obtained') }}</th><th>{{ bi('Percent') }}</th></tr></thead>
                         <tbody>

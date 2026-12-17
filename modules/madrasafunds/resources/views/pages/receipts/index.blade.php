@@ -17,8 +17,8 @@
                     <option value="{{ $department->id }}">{{ $department->name }}</option>
                 @endforeach
             </select>
-            <input id="dt-date-from" type="date" class="form-control text-sm" aria-label="{{ mf_bi('Date From') }}">
-            <input id="dt-date-to" type="date" class="form-control text-sm" aria-label="{{ mf_bi('Date To') }}">
+            <x-inputs.date-picker id="dt-date-from" class="text-sm" :aria-label="mf_bi('Date From')" />
+            <x-inputs.date-picker id="dt-date-to" class="text-sm" :aria-label="mf_bi('Date To')" />
         </div>
 
         <div class="overflow-x-auto">

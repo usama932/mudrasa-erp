@@ -46,7 +46,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
                     <label class="form-label" for="v-date">{{ bi('Date') }}</label>
-                    <input id="v-date" type="date" name="date" class="form-control" value="{{ old('date', now()->toDateString()) }}" max="{{ now()->toDateString() }}" required>
+                    <x-inputs.date-picker id="v-date" name="date" :value="old('date', now()->toDateString())" :max="now()->toDateString()" required />
                 </div>
                 <div>
                     <label class="form-label" for="v-fund">{{ bi('Fund') }}</label>

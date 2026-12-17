@@ -65,7 +65,7 @@
             </div>
             <div>
                 <label class="form-label" for="leave-date">{{ bi('Leaving Date') }}</label>
-                <input id="leave-date" type="date" class="form-control" x-model="form.leaving_date" max="{{ now()->toDateString() }}">
+                <x-inputs.date-picker id="leave-date" x-model="form.leaving_date" :max="now()->toDateString()" />
             </div>
             <div>
                 <label class="form-label" for="leave-remarks">{{ bi('Remarks') }}</label>

@@ -134,8 +134,8 @@
     </div>
 
     <div class="col-span-2 md:col-span-1">
-        <x-inputs.input
-            type="date"
+        <x-inputs.date-picker
+            class="form-input"
             name="joining_date"
             :label="bi('Joining Date')"
             :value="old('joining_date', $teacher?->joining_date?->format('Y-m-d'))"

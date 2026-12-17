@@ -126,3 +126,16 @@ test('creating a receipt requires an amount', function () {
         ])
         ->assertSessionHasErrors('amount');
 });
+
+test('receipt screens use dd/mm/yyyy dates', function () {
+    Receipt::factory()->create(['receipt_date' => '2026-03-05']);
+
+    foreach (['receipts.index' => 2, 'receipts.create' => 1, 'reports.consolidated' => 2] as $route => $pickers) {
+        $html = $this->actingAs($this->admin)->get(route("admin.madrasafunds.{$route}"))->assertOk()->getContent();
+
+        expect($html)->not->toContain('type="date"')
+            ->and(substr_count($html, 'placeholder="dd/mm/yyyy"'))->toBe($pickers);
+    }
+
+    $this->actingAs($this->admin)->getJson(route('admin.madrasafunds.receipts.data'))->assertOk()->assertJsonFragment(['receipt_date' => '05/03/2026']);
+});

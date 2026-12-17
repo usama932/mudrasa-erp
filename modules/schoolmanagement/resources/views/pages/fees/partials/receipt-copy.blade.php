@@ -10,7 +10,7 @@
 @endphp
 <x-receipt.slip
     :number="$receipt->receipt_no"
-    :date="$receipt->payment_date->format('d-m-Y')"
+    :date="$receipt->payment_date->format('d/m/Y')"
     :name="trim($student?->student_name . ($student?->father_name ? ' ولد ' . $student->father_name : ''))"
     purpose-label="بابت ماہ"
     :purpose="$monthsText"

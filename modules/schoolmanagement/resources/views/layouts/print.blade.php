@@ -56,7 +56,7 @@
                     <div class="sub">@yield('campus')</div>
                 @endif
             </div>
-            <div class="sub ltr">{{ now()->format('d-m-Y') }}</div>
+            <div class="sub ltr">{{ now()->format('d/m/Y') }}</div>
         </header>
 
         @yield('content')

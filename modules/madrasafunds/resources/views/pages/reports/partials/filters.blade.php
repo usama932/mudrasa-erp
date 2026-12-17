@@ -47,11 +47,11 @@
         @if(in_array('dates', $show))
         <div>
             <label class="form-label" for="date_from">{{ mf_bi('Date From') }}</label>
-            <input type="date" name="date_from" id="date_from" class="form-control text-sm" value="{{ $filters['date_from'] ?? '' }}">
+            <x-inputs.date-picker name="date_from" id="date_from" class="text-sm" :value="$filters['date_from'] ?? ''" />
         </div>
         <div>
             <label class="form-label" for="date_to">{{ mf_bi('Date To') }}</label>
-            <input type="date" name="date_to" id="date_to" class="form-control text-sm" value="{{ $filters['date_to'] ?? '' }}">
+            <x-inputs.date-picker name="date_to" id="date_to" class="text-sm" :value="$filters['date_to'] ?? ''" />
         </div>
         @endif
 

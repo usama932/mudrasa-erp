@@ -56,6 +56,9 @@
             <div>{{ bi('Admission No.') }}: <bdi>{{ $row['admission_no'] }}</bdi></div>
             <div>{{ bi('Paras') }}: {{ $row['paras'] === null ? '—' : $fmt($row['paras']) }}</div>
             <div>{{ bi('Category') }}: <bdi dir="ltr">{{ $row['category'] ?? '—' }}</bdi></div>
+            @if ($row['para_detail'])
+                <div style="grid-column: 1 / -1">{{ bi('Para Detail') }}: <strong>{{ $row['para_detail'] }}</strong></div>
+            @endif
         </div>
 
         <div class="tables">

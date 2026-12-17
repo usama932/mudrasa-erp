@@ -70,7 +70,7 @@
                         <tr><th>{{ $subject['name'] }}</th><td>{{ $subject['total'] }}</td></tr>
                     @endforeach
                     <tr><th>{{ bi('Total Marks') }}</th><td>{{ $paper['total'] }}</td></tr>
-                    <tr><th>{{ bi('Exam Date') }}</th><td><span class="ltr">{{ $exam->exam_date->format('d-m-Y') }}</span></td></tr>
+                    <tr><th>{{ bi('Exam Date') }}</th><td><span class="ltr">{{ $exam->exam_date->format('d/m/Y') }}</span></td></tr>
                 </table>
             </section>
         @endunless
@@ -93,6 +93,9 @@
                                     <th>{{ bi('Admission No.') }}</th><td><span class="ltr">{{ $student['admission_no'] ?? '________' }}</span></td>
                                     <th>{{ bi('Paras') }}</th><td>{{ $student['paras'] ?? '______' }}</td>
                                 </tr>
+                                @if (! empty($student['para_detail']))
+                                    <tr><th>{{ bi('Para Detail') }}</th><td colspan="9"><strong>{{ $student['para_detail'] }}</strong></td></tr>
+                                @endif
                             </table>
                             <table class="marks">
                                 <thead>

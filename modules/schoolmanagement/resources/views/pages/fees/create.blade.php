@@ -90,7 +90,8 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2 text-sm">
                                 <span class="badge">{{ bi('Monthly Fee') }}: <span class="tabular-nums" x-text="money(student.monthly_fee)"></span></span>
-                                <span class="badge" x-show="student.food_charges > 0">{{ bi('Food Charges') }}: <span class="tabular-nums" x-text="money(student.food_charges)"></span></span>
+                                <span class="badge" x-show="student.food_charges > 0">{{ bi('Day Meal Charges') }}: <span class="tabular-nums" x-text="money(student.food_charges)"></span></span>
+                                <span class="badge" x-show="student.hostel_charges > 0">{{ bi('Hostel Charges') }}: <span class="tabular-nums" x-text="money(student.hostel_charges)"></span></span>
                                 <button type="button" class="btn btn-default btn-sm" @click="reset()">
                                     <iconify-icon icon="lucide:user-round-search" width="14" aria-hidden="true"></iconify-icon>
                                     {{ bi('Another student') }}
@@ -187,7 +188,7 @@
                                 <div class="mt-2 flex flex-col gap-2">
                                     <div>
                                         <label class="form-label" for="fee-date">{{ bi('Payment Date') }}</label>
-                                        <input id="fee-date" type="date" name="payment_date" class="form-control" value="{{ old('payment_date', now()->toDateString()) }}" max="{{ now()->toDateString() }}">
+                                        <x-inputs.date-picker id="fee-date" name="payment_date" :value="old('payment_date', now()->toDateString())" :max="now()->toDateString()" />
                                     </div>
                                     <div>
                                         <label class="form-label" for="fee-notes">{{ bi('Notes') }}</label>

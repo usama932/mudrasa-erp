@@ -18,7 +18,7 @@
         $attendance = collect($structure['subjects'])->firstWhere('source', 'attendance');
         $labels = [
             'absent' => bi('Absent'), 'missing' => bi('Not entered'), 'number' => bi('Admission No.'), 'name' => bi('Name'), 'father' => bi('Father Name'),
-            'class' => bi('Class'), 'paras' => bi('Paras'), 'category' => bi('Category'), 'total' => bi('Total'), 'grade' => bi('Grade'),
+            'class' => bi('Class'), 'paras' => bi('Paras'), 'para_detail' => bi('Para Detail'), 'category' => bi('Category'), 'total' => bi('Total'), 'grade' => bi('Grade'),
             'class_position' => bi('Class position'), 'category_position' => bi('Category position'), 'overall_position' => bi('Overall position'),
         ];
     @endphp
@@ -60,9 +60,9 @@
         },
         excel() {
             const positions = ['class_position', 'category_position', 'overall_position'];
-            const head = [labels.number, labels.name, labels.father, labels.class, labels.paras, labels.category,
+            const head = [labels.number, labels.name, labels.father, labels.class, labels.paras, labels.para_detail, labels.category,
                 ...subjects.map(s => s.name + ' (' + s.total + ')'), labels.total, '%', labels.grade, ...positions.map(p => labels[p])];
-            const lines = this.visible.map(r => [r.admission_no, r.name, r.father, r.class, r.paras, r.category,
+            const lines = this.visible.map(r => [r.admission_no, r.name, r.father, r.class, r.paras, r.para_detail, r.category,
                 ...subjects.map(s => r.subjects[s.id].obtained), r.complete ? r.obtained : '', r.complete ? r.percentage : '', r.grade ?? this.status(r), ...positions.map(p => r[p])]);
             // A leading = + - @ would be run as a formula by Excel. "1–13" uses a long dash, so it is not read as a date.
             const cell = v => { v = String(v ?? ''); return '"' + (/^[=+\-@]/.test(v) ? "'" + v : v).replace(/"/g, '""') + '"'; };
@@ -174,6 +174,7 @@
                                     </td>
                                     <td class="px-2 py-1 text-center tabular-nums">
                                         <div x-text="row.paras ?? '—'"></div>
+                                        <div x-show="row.para_detail" class="mx-auto max-w-40 text-xs text-gray-600 dark:text-gray-300" x-text="row.para_detail"></div>
                                         <bdi dir="ltr" class="text-xs text-gray-500 dark:text-gray-400" x-text="row.category ?? ''"></bdi>
                                     </td>
                                     <template x-for="subject in subjects" :key="subject.id">

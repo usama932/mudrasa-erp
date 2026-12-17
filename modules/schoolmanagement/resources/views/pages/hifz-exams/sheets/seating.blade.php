@@ -40,7 +40,7 @@
                             <td>{{ $student['name'] }}</td>
                             <td>{{ $student['father'] }}</td>
                             <td>{{ $student['class'] }}</td>
-                            <td class="num">{{ $student['paras'] }}</td>
+                            <td class="num">{{ $student['paras'] }}@if ($student['para_detail'])<br><small>{{ $student['para_detail'] }}</small>@endif</td>
                             <td></td>
                         </tr>
                     @endforeach

@@ -38,11 +38,11 @@ class FeeReportController extends SchoolManagementController
         // Summary totals across the full filtered set (not just the page).
         $summaryBase = $this->feeService->reportQuery($filters);
         $summary = [
-            'count'          => (clone $summaryBase)->count(),
-            'total_due'      => (clone $summaryBase)->sum(DB::raw('monthly_fee + COALESCE(food_charges, 0)')),
-            'total_paid'     => (clone $summaryBase)->sum('amount_paid'),
+            'count' => (clone $summaryBase)->count(),
+            'total_due' => (clone $summaryBase)->sum(DB::raw(FeePayment::DUE_SQL)),
+            'total_paid' => (clone $summaryBase)->sum('amount_paid'),
             'total_discount' => (clone $summaryBase)->sum('discount'),
-            'total_balance'  => (clone $summaryBase)->sum('balance'),
+            'total_balance' => (clone $summaryBase)->sum('balance'),
         ];
 
         $this->setBreadcrumbTitle(bi('Fee Reports'))
@@ -53,8 +53,8 @@ class FeeReportController extends SchoolManagementController
             $this->filterOptions($request),
             [
                 'payments' => $payments,
-                'summary'  => $summary,
-                'filters'  => $filters,
+                'summary' => $summary,
+                'filters' => $filters,
             ]
         ));
     }
@@ -83,14 +83,14 @@ class FeeReportController extends SchoolManagementController
                 ->whereDate('fee_month', $month->toDateString());
 
             $collected = (clone $payments)->sum('amount_paid');
-            $due = (clone $payments)->sum(DB::raw('monthly_fee + COALESCE(food_charges, 0)'));
+            $due = (clone $payments)->sum(DB::raw(FeePayment::DUE_SQL));
 
             return [
                 'department' => $department->name,
-                'students'   => $students,
-                'due'        => (float) $due,
-                'collected'  => (float) $collected,
-                'pending'    => max((float) $due - (float) $collected, 0),
+                'students' => $students,
+                'due' => (float) $due,
+                'collected' => (float) $collected,
+                'pending' => max((float) $due - (float) $collected, 0),
             ];
         });
 
@@ -99,7 +99,7 @@ class FeeReportController extends SchoolManagementController
             ->addBreadcrumbItem(bi('Fee Reports'), route('school.fees.reports.index'));
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.fees.reports.department-summary', [
-            'rows'  => $rows,
+            'rows' => $rows,
             'month' => $month->format('Y-m'),
         ]);
     }
@@ -130,14 +130,14 @@ class FeeReportController extends SchoolManagementController
                 ->whereDate('fee_month', $month->toDateString());
 
             $collected = (clone $payments)->sum('amount_paid');
-            $due = (clone $payments)->sum(DB::raw('monthly_fee + COALESCE(food_charges, 0)'));
+            $due = (clone $payments)->sum(DB::raw(FeePayment::DUE_SQL));
 
             return [
-                'class'     => $class->name,
-                'students'  => $students,
-                'due'       => (float) $due,
+                'class' => $class->name,
+                'students' => $students,
+                'due' => (float) $due,
                 'collected' => (float) $collected,
-                'pending'   => max((float) $due - (float) $collected, 0),
+                'pending' => max((float) $due - (float) $collected, 0),
             ];
         });
 
@@ -151,9 +151,9 @@ class FeeReportController extends SchoolManagementController
             ->addBreadcrumbItem(bi('Fee Reports'), route('school.fees.reports.index'));
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.fees.reports.class-summary', [
-            'rows'         => $rows,
-            'month'        => $month->format('Y-m'),
-            'departments'  => $departments,
+            'rows' => $rows,
+            'month' => $month->format('Y-m'),
+            'departments' => $departments,
             'departmentId' => $departmentId,
         ]);
     }
@@ -163,12 +163,12 @@ class FeeReportController extends SchoolManagementController
         $campusId = SchoolScopeService::getUserCampusId(auth()->user());
 
         return [
-            'campus_id'     => $campusId ?? ($request->integer('campus_id') ?: null),
+            'campus_id' => $campusId ?? ($request->integer('campus_id') ?: null),
             'department_id' => $request->integer('department_id') ?: null,
-            'class_id'      => $request->integer('class_id') ?: null,
-            'status'        => $request->string('status')->value() ?: null,
-            'month_from'    => $request->string('month_from')->value() ?: null,
-            'month_to'      => $request->string('month_to')->value() ?: null,
+            'class_id' => $request->integer('class_id') ?: null,
+            'status' => $request->string('status')->value() ?: null,
+            'month_from' => $request->string('month_from')->value() ?: null,
+            'month_to' => $request->string('month_to')->value() ?: null,
         ];
     }
 
@@ -177,9 +177,9 @@ class FeeReportController extends SchoolManagementController
         $campusId = SchoolScopeService::getUserCampusId(auth()->user());
 
         return [
-            'campuses'     => $campusId === null ? Campus::orderBy('name')->get() : collect(),
-            'departments'  => Department::when($campusId, fn ($q) => $q->where('campus_id', $campusId))->orderBy('name')->get(),
-            'classes'      => SchoolClass::when($campusId, fn ($q) => $q->where('campus_id', $campusId))->orderBy('name')->get(),
+            'campuses' => $campusId === null ? Campus::orderBy('name')->get() : collect(),
+            'departments' => Department::when($campusId, fn ($q) => $q->where('campus_id', $campusId))->orderBy('name')->get(),
+            'classes' => SchoolClass::when($campusId, fn ($q) => $q->where('campus_id', $campusId))->orderBy('name')->get(),
             'isSuperAdmin' => $campusId === null,
         ];
     }

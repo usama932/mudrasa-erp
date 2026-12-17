@@ -87,9 +87,14 @@
             }
             lost.forEach(s => { row.subjects[s.id] = { marks: [] }; });
             row.paras = paras;
+            row.para_detail = null; // the old detail does not describe the new number
             row.category_id = category?.id ?? null;
             row.category = category ? category.from + '–' + category.to : null;
-            this.send(row, { paras });
+            this.send(row, { paras, para_detail: null });
+        },
+        setDetail(row, input) {
+            row.para_detail = input.value.trim() || null;
+            this.send(row, { para_detail: row.para_detail });
         },
         setFlag(row, flag, value) { row[flag] = value; this.send(row, { [flag]: value }); },
 
@@ -243,6 +248,8 @@
                                 <td class="px-1 py-1">
                                     <input type="number" min="0" max="30" step="0.5" class="form-control mx-auto !h-8 w-16 text-center" :value="row.paras"
                                            @change="setParas(row, $el)" @keydown.enter.prevent="next($event)" @focus="$el.select()" :aria-label="'{{ bi('Paras') }}: ' + row.name">
+                                    <input type="text" maxlength="100" class="form-control mx-auto mt-1 !h-8 w-40 !px-2 text-xs" placeholder="{{ bi('Para Detail') }}" :value="row.para_detail" :title="row.para_detail"
+                                           @change="setDetail(row, $el)" @keydown.enter.prevent="next($event)" :aria-label="'{{ bi('Para Detail') }}: ' + row.name">
                                 </td>
                                 <td class="px-2 py-1 text-center">
                                     <bdi dir="ltr" x-show="row.category" class="badge badge-info tabular-nums" x-text="row.category"></bdi>

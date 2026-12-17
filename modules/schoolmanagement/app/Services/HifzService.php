@@ -116,6 +116,6 @@ class HifzService
             ->where('status', true)
             ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
             ->orderBy('student_name')
-            ->get(['id', 'student_name', 'father_name', 'admission_no', 'para_quantity', 'class_id', 'campus_id']);
+            ->get(['id', 'student_name', 'father_name', 'admission_no', 'para_quantity', 'para_detail', 'class_id', 'campus_id']);
     }
 }

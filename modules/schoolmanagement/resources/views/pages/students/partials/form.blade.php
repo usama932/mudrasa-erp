@@ -53,8 +53,8 @@
                 />
             </div>
             <div>
-                <x-inputs.input
-                    type="date"
+                <x-inputs.date-picker
+                    class="form-input"
                     name="date_of_birth"
                     :label="bi('Date of Birth')"
                     :value="old('date_of_birth', $student?->date_of_birth?->format('Y-m-d'))"
@@ -65,7 +65,7 @@
                     type="number"
                     name="age"
                     :label="bi('Age')"
-                    :value="old('age', $student?->age)"
+                    :value="old('age', $student?->currentAge())"
                     :placeholder="bi('Age in years')"
                 />
             </div>
@@ -117,6 +117,7 @@
                     :label="bi('Class')"
                     :options="['' => bi('-- Select Class --')] + ($classes ?? [])"
                     :value="old('class_id', $student?->class_id)"
+                    required
                 />
             </div>
             <div>
@@ -132,12 +133,12 @@
                     name="admission_no"
                     :label="bi('Admission No.')"
                     :value="old('admission_no', $student?->admission_no)"
-                    :placeholder="bi('Auto-generated if blank')"
+                    required
                 />
             </div>
             <div>
-                <x-inputs.input
-                    type="date"
+                <x-inputs.date-picker
+                    class="form-input"
                     name="admission_date"
                     :label="bi('Admission Date')"
                     :value="old('admission_date', $student?->admission_date?->format('Y-m-d') ?? today()->format('Y-m-d'))"
@@ -151,6 +152,9 @@
                     :label="bi('Monthly Fee (PKR)')"
                     :value="old('monthly_fee', $student?->monthly_fee ?? 0)"
                     :placeholder="bi('0.00')"
+                    min="0"
+                    step="any"
+                    required
                 />
             </div>
             <div>
@@ -162,10 +166,23 @@
                 />
             </div>
 
-            {{-- Food section — shown only when non_resident --}}
+            {{-- Hostel charges — shown only when resident --}}
+            <div id="hostel-charges-section" style="display:none">
+                <x-inputs.input
+                    type="number"
+                    name="hostel_charges"
+                    :label="bi('Hostel Charges (PKR)')"
+                    :value="old('hostel_charges', $student?->hostel_charges)"
+                    :placeholder="bi('0.00')"
+                    min="0"
+                    step="any"
+                />
+            </div>
+
+            {{-- Day meal section — shown only when non_resident --}}
             <div id="food-section" class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4" style="display:none">
                 <div>
-                    <label class="form-label">{{ bi('Food at Madrasa') }}</label>
+                    <label class="form-label">{{ bi('Day Meal at Madrasa') }}</label>
                     <select name="food_at_madrasa" id="food_at_madrasa" class="form-control">
                         <option value="0" {{ !old('food_at_madrasa', $student?->food_at_madrasa) ? 'selected' : '' }}>{{ bi('No – Brings Own Food') }}</option>
                         <option value="1" {{ old('food_at_madrasa', $student?->food_at_madrasa) ? 'selected' : '' }}>{{ bi('Yes – Eats at Madrasa') }}</option>
@@ -175,9 +192,11 @@
                     <x-inputs.input
                         type="number"
                         name="food_charges"
-                        :label="bi('Food Charges (PKR)')"
-                        :value="old('food_charges', $student?->food_charges ?? 0)"
+                        :label="bi('Day Meal Charges (PKR)')"
+                        :value="old('food_charges', $student?->food_charges)"
                         :placeholder="bi('0.00')"
+                        min="0"
+                        step="any"
                     />
                 </div>
             </div>
@@ -204,8 +223,8 @@
                 />
             </div>
             <div id="leaving-date-section" style="display:none">
-                <x-inputs.input
-                    type="date"
+                <x-inputs.date-picker
+                    class="form-input"
                     name="leaving_date"
                     :label="bi('Leaving Date')"
                     :value="old('leaving_date', $student?->leaving_date?->format('Y-m-d'))"
@@ -373,8 +392,8 @@
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <x-inputs.input
-                    type="date"
+                <x-inputs.date-picker
+                    class="form-input"
                     name="agreement_date"
                     :label="bi('Agreement Date')"
                     :value="old('agreement_date', $student?->agreement_date?->format('Y-m-d'))"
@@ -388,10 +407,18 @@
                 </select>
             </div>
             <div>
-                <label class="form-label">{{ bi('Student Photo') }}</label>
-                <input type="file" name="student_image" class="form-control" accept="image/*">
+                <label class="form-label" for="student_image">
+                    {{ bi('Student Photo') }}
+                    @if(!$student?->student_image)
+                        <span class="text-red-500">*</span>
+                    @endif
+                </label>
+                <input type="file" name="student_image" id="student_image" class="form-control" accept="image/*" @required(!$student?->student_image)>
                 @if($student?->student_image)
-                <p class="text-xs text-gray-500 mt-1">{{ bi('Current:') }} {{ basename($student->student_image) }}</p>
+                <div class="mt-2 flex items-center gap-2 text-xs text-gray-500">
+                    {{ bi('Current:') }}
+                    <img src="{{ $student->photoUrl() }}" alt="{{ $student->student_name }}" class="w-16 h-16 rounded-full object-cover">
+                </div>
                 @endif
             </div>
             <div>
@@ -417,20 +444,29 @@
     var foodSection     = document.getElementById('food-section');
     var foodAtMadrasa   = document.getElementById('food_at_madrasa');
     var foodCharges     = document.getElementById('food-charges-section');
+    var hostelCharges   = document.getElementById('hostel-charges-section');
     var enrollmentSel   = document.getElementById('enrollment_status');
     var leavingSection  = document.getElementById('leaving-date-section');
     var remarksSection  = document.getElementById('status-remarks-section');
 
+    // A charge must be entered only while its field is shown.
+    function showCharge(section, visible) {
+        if (!section) return;
+        section.style.display = visible ? '' : 'none';
+        section.querySelector('input').required = visible;
+    }
+
     function toggleFood() {
         var isNonResident = residentialSel && residentialSel.value === 'non_resident';
         if (foodSection) foodSection.style.display = isNonResident ? '' : 'none';
+        showCharge(hostelCharges, !isNonResident);
         if (!isNonResident && foodAtMadrasa) foodAtMadrasa.value = '0';
         toggleFoodCharges();
     }
 
     function toggleFoodCharges() {
         var eats = foodAtMadrasa && foodAtMadrasa.value === '1';
-        if (foodCharges) foodCharges.style.display = eats ? '' : 'none';
+        showCharge(foodCharges, eats);
     }
 
     function toggleEnrollmentFields() {
@@ -438,15 +474,32 @@
         var notEnrolled = status !== 'enrolled';
         if (leavingSection) leavingSection.style.display = notEnrolled ? '' : 'none';
         if (remarksSection) remarksSection.style.display = notEnrolled ? '' : 'none';
-        var leavingInput  = leavingSection  ? leavingSection.querySelector('input')    : null;
+        // The date picker keeps a hidden input next to the visible one; set both.
+        var leavingInputs = leavingSection  ? leavingSection.querySelectorAll('input') : [];
         var remarksInput  = remarksSection  ? remarksSection.querySelector('textarea') : null;
-        if (leavingInput)  leavingInput.required  = notEnrolled;
+        leavingInputs.forEach(function (input) { input.required = notEnrolled; });
         if (remarksInput)  remarksInput.required  = notEnrolled;
     }
 
     if (residentialSel) residentialSel.addEventListener('change', toggleFood);
     if (foodAtMadrasa)  foodAtMadrasa.addEventListener('change', toggleFoodCharges);
     if (enrollmentSel)  enrollmentSel.addEventListener('change', toggleEnrollmentFields);
+
+    // Fill the age from the date of birth (the picker's hidden input holds Y-m-d).
+    var dobInput = document.getElementById('date_of_birth');
+    var ageInput = document.getElementById('age');
+
+    function fillAge() {
+        if (!dobInput.value) return;
+        var dob   = dobInput.value.split('-').map(Number);
+        var today = new Date();
+        var month = today.getMonth() + 1;
+        var age   = today.getFullYear() - dob[0];
+        if (month < dob[1] || (month === dob[1] && today.getDate() < dob[2])) age--;
+        ageInput.value = age >= 1 ? age : '';
+    }
+
+    if (dobInput && ageInput) dobInput.addEventListener('change', fillAge);
 
     // init on page load
     toggleFood();

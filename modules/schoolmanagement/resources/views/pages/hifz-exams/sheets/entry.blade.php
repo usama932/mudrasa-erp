@@ -34,7 +34,7 @@
                             <td class="num">{{ $i + 1 }}</td>
                             <td>{{ $student['name'] }}</td>
                             <td>{{ $student['father'] }}</td>
-                            <td class="num">{{ $student['paras'] }}</td>
+                            <td class="num">{{ $student['paras'] }}@if ($student['para_detail'])<br><small>{{ $student['para_detail'] }}</small>@endif</td>
                             @foreach ($teacherSubjects as $subject)
                                 <td></td>
                             @endforeach

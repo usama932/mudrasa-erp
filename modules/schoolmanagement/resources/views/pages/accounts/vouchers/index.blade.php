@@ -46,8 +46,8 @@
                 <h2 class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">{{ bi('Day Book') }}</h2>
                 <form method="GET" action="{{ route('school.accounts.vouchers.index') }}" class="mb-3 flex flex-wrap items-end gap-2">
                     <input type="search" name="search" value="{{ $filters['search'] ?? '' }}" class="form-control w-full sm:w-56" placeholder="{{ bi('Voucher no., party, description') }}" aria-label="{{ bi('Search') }}">
-                    <input type="date" name="from" value="{{ $filters['from'] }}" class="form-control w-40" aria-label="{{ bi('From') }}">
-                    <input type="date" name="to" value="{{ $filters['to'] }}" class="form-control w-40" aria-label="{{ bi('To') }}">
+                    <x-inputs.date-picker name="from" :value="$filters['from']" class="w-40" :aria-label="bi('From')" />
+                    <x-inputs.date-picker name="to" :value="$filters['to']" class="w-40" :aria-label="bi('To')" />
                     <select name="type" class="form-control w-40" aria-label="{{ bi('Voucher Type') }}">
                         <option value="">{{ bi('All') }}</option>
                         @foreach ($typeLabels as $value => $label)
@@ -85,7 +85,7 @@
                                             <span class="badge badge-danger ms-1">{{ bi('Cancelled') }}</span>
                                         @endif
                                     </td>
-                                    <td class="px-3 py-1.5 ltr whitespace-nowrap">{{ $v->date->format('d-m-Y') }}</td>
+                                    <td class="px-3 py-1.5 ltr whitespace-nowrap">{{ $v->date->format('d/m/Y') }}</td>
                                     <td class="px-3 py-1.5">
                                         <div class="font-medium">{{ $v->party }}</div>
                                         <div class="max-w-xs truncate text-xs text-gray-500">{{ $v->description }}</div>

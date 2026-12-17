@@ -24,7 +24,7 @@
             </tr>
             @forelse ($ledger['rows'] as $row)
                 <tr class="border-b border-gray-100 dark:border-gray-700">
-                    <td class="px-2 py-1 ltr whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($row->voucher_date)->format('d-m-Y') }}</td>
+                    <td class="px-2 py-1 ltr whitespace-nowrap">{{ \Illuminate\Support\Carbon::parse($row->voucher_date)->format('d/m/Y') }}</td>
                     <td class="px-2 py-1 ltr"><a href="{{ route('school.accounts.vouchers.show', $row->v_id) }}" class="link" target="_blank" rel="noopener">{{ $row->voucher_no }}</a></td>
                     <td class="px-2 py-1">{{ $row->party }}@if ($row->party && ($row->description || $row->voucher_description)) — @endif{{ $row->description ?: $row->voucher_description }}</td>
                     <td class="px-2 py-1 num text-end tabular-nums">{{ (float) $row->debit > 0 ? $m($row->debit) : '' }}</td>

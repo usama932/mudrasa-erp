@@ -8,6 +8,7 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Modules\SchoolManagement\Http\Requests\RecordStudentLeavingRequest;
 use Modules\SchoolManagement\Http\Requests\StoreStudentRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateParaQuantityRequest;
@@ -21,6 +22,7 @@ use Modules\SchoolManagement\Services\SchoolClassService;
 use Modules\SchoolManagement\Services\SchoolScopeService;
 use Modules\SchoolManagement\Services\SectionService;
 use Modules\SchoolManagement\Services\StudentService;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class StudentController extends SchoolManagementController
 {
@@ -105,6 +107,7 @@ class StudentController extends SchoolManagementController
         $data = $paginated->getCollection()->map(fn (Student $s) => [
             'id' => $s->id,
             'student_name' => $s->student_name ?? '-',
+            'photo_url' => $s->photoUrl(),
             'admission_no' => $s->admission_no,
             'campus_name' => $s->campus?->name ?? '-',
             'department_name' => $s->department?->name ?? '-',
@@ -112,13 +115,15 @@ class StudentController extends SchoolManagementController
             'section_name' => $s->section?->name ?? '-',
             'phone_no' => $s->phone_no ?? '-',
             'para_quantity' => $s->para_quantity !== null ? (float) $s->para_quantity : null,
+            'para_detail' => $s->para_detail,
             'monthly_fee' => (float) $s->monthly_fee,
             'food_charges' => $this->feeRates->paysForFood($s) ? (float) $s->food_charges : null,
+            'hostel_charges' => $this->feeRates->paysForHostel($s) ? (float) $s->hostel_charges : null,
             'status' => $s->status,
             'enrollment_status' => $s->enrollment_status ?? 'enrolled',
-            'admission_date' => $s->admission_date?->format('Y-m-d') ?? '-',
+            'admission_date' => $s->admission_date?->format('d/m/Y') ?? '-',
             'father_name' => $s->father_name ?? '-',
-            'leaving_date' => $s->leaving_date ? \Illuminate\Support\Carbon::parse($s->leaving_date)->format('Y-m-d') : '-',
+            'leaving_date' => $s->leaving_date ? \Illuminate\Support\Carbon::parse($s->leaving_date)->format('d/m/Y') : '-',
             'status_remarks' => $s->status_remarks ?? '',
         ]);
 
@@ -174,6 +179,19 @@ class StudentController extends SchoolManagementController
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.show', [
             'student' => $studentModel,
         ]);
+    }
+
+    /**
+     * The student's photo, served by the app so that it needs no public/storage link.
+     */
+    public function photo(int $student): StreamedResponse
+    {
+        abort_unless(auth()->user()->can('school_student.view'), 403);
+
+        $path = Student::query()->findOrFail($student)->student_image;
+        abort_unless($path && Storage::disk('public')->exists($path), 404);
+
+        return Storage::disk('public')->response($path, null, ['Cache-Control' => 'private, max-age=604800']);
     }
 
     public function edit(int $student): Renderable
@@ -248,11 +266,13 @@ class StudentController extends SchoolManagementController
 
     public function updateParaQuantity(UpdateParaQuantityRequest $request, int $student): JsonResponse
     {
-        $studentModel = $this->studentService->updateParaQuantity($student, (float) $request->validated()['para_quantity']);
+        $data = $request->validated();
+        $studentModel = $this->studentService->updateParaQuantity($student, (float) $data['para_quantity'], $data['para_detail'] ?? null);
 
         return response()->json([
             'success' => true,
             'para_quantity' => $studentModel->para_quantity !== null ? (float) $studentModel->para_quantity : null,
+            'para_detail' => $studentModel->para_detail,
         ]);
     }
 

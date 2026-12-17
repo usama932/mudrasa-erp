@@ -22,9 +22,9 @@ class FeeService
     }
 
     /**
-     * The student's current monthly charge split into fee and food.
+     * The student's current monthly charge split into fee, food and hostel.
      *
-     * @return array{monthly_fee: float, food_charges: float, total: float}
+     * @return array{monthly_fee: float, food_charges: float, hostel_charges: float, total: float}
      */
     public function currentCharge(Student $student): array
     {
@@ -48,7 +48,7 @@ class FeeService
             ->where('student_id', $student->id)
             ->whereBetween('fee_month', [$start->toDateString(), $end->copy()->endOfMonth()->toDateString()])
             ->orderBy('id')
-            ->get(['fee_month', 'month_due', 'monthly_fee', 'food_charges', 'amount_paid', 'discount'])
+            ->get(['fee_month', 'month_due', 'monthly_fee', 'food_charges', 'hostel_charges', 'amount_paid', 'discount'])
             ->groupBy(fn (FeePayment $l) => $l->fee_month->format('Y-m'));
 
         $dues = [];
@@ -57,7 +57,7 @@ class FeeService
             $monthLines = $lines->get($key, collect());
 
             $due = $monthLines->isNotEmpty()
-                ? (float) ($monthLines->first()->month_due ?? ((float) $monthLines->first()->monthly_fee + (float) $monthLines->first()->food_charges))
+                ? (float) ($monthLines->first()->month_due ?? $monthLines->first()->total_due)
                 : $this->rates->chargeFor($student, $key)['total'];
             $paid = (float) $monthLines->sum(fn ($l) => (float) $l->amount_paid + (float) $l->discount);
             $remaining = round(max($due - $paid, 0), 2);
@@ -155,6 +155,7 @@ class FeeService
                     // The month's charge is counted once, on its first line.
                     'monthly_fee' => $isFirstLine ? $charge['monthly_fee'] : 0,
                     'food_charges' => $isFirstLine ? $charge['food_charges'] : 0,
+                    'hostel_charges' => $isFirstLine ? $charge['hostel_charges'] : 0,
                     'month_due' => $due['due'],
                     'amount_paid' => $p,
                     'discount' => $d,
@@ -218,8 +219,8 @@ class FeeService
         }
 
         // The month's charge snapshot lives on its earliest line (cancelled or not).
-        $source = $all->first(fn (FeePayment $l) => (float) $l->monthly_fee + (float) $l->food_charges > 0) ?? $all->first();
-        $due = (float) ($source->month_due ?? ((float) $source->monthly_fee + (float) $source->food_charges));
+        $source = $all->first(fn (FeePayment $l) => $l->total_due > 0) ?? $all->first();
+        $due = (float) ($source->month_due ?? $source->total_due);
         $remaining = $due;
 
         foreach ($active as $i => $line) {
@@ -228,6 +229,7 @@ class FeeService
             $line->forceFill([
                 'monthly_fee' => $i === 0 ? (float) $source->monthly_fee : 0,
                 'food_charges' => $i === 0 ? (float) $source->food_charges : 0,
+                'hostel_charges' => $i === 0 ? (float) $source->hostel_charges : 0,
                 'month_due' => $due,
                 'balance' => $remaining,
                 'status' => $remaining > 0 ? 'partial' : ((float) $line->amount_paid > 0 ? 'paid' : 'waived'),

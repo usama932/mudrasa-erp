@@ -11,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class FeePayment extends Model
 {
+    /** SQL for a line's charge; keep in step with total_due. */
+    public const DUE_SQL = 'monthly_fee + COALESCE(food_charges, 0) + COALESCE(hostel_charges, 0)';
+
     protected $table = 'school_fee_payments';
 
     protected $fillable = [
@@ -23,6 +26,7 @@ class FeePayment extends Model
         'fee_month',
         'monthly_fee',
         'food_charges',
+        'hostel_charges',
         'month_due',
         'amount_paid',
         'discount',
@@ -38,14 +42,15 @@ class FeePayment extends Model
     protected function casts(): array
     {
         return [
-            'fee_month'    => 'date',
+            'fee_month' => 'date',
             'payment_date' => 'date',
-            'monthly_fee'  => 'decimal:2',
+            'monthly_fee' => 'decimal:2',
             'food_charges' => 'decimal:2',
-            'month_due'    => 'decimal:2',
-            'amount_paid'  => 'decimal:2',
-            'discount'     => 'decimal:2',
-            'balance'      => 'decimal:2',
+            'hostel_charges' => 'decimal:2',
+            'month_due' => 'decimal:2',
+            'amount_paid' => 'decimal:2',
+            'discount' => 'decimal:2',
+            'balance' => 'decimal:2',
         ];
     }
 
@@ -60,7 +65,7 @@ class FeePayment extends Model
 
     public function getTotalDueAttribute(): float
     {
-        return (float) $this->monthly_fee + (float) $this->food_charges;
+        return (float) $this->monthly_fee + (float) $this->food_charges + (float) $this->hostel_charges;
     }
 
     public function receipt(): BelongsTo

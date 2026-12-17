@@ -83,7 +83,7 @@ class TeacherController extends SchoolManagementController
             'campus_name' => $t->campus?->name ?? '-',
             'designation' => $t->designation ?? '-',
             'status' => $t->status,
-            'joining_date' => $t->joining_date?->format('Y-m-d') ?? '-',
+            'joining_date' => $t->joining_date?->format('d/m/Y') ?? '-',
         ]);
 
         return response()->json([

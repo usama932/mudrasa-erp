@@ -69,7 +69,7 @@
                             <tr class="border-b border-gray-100 dark:border-gray-700">
                                 <td class="px-3 py-1.5 font-medium text-gray-900 dark:text-white">{{ $exam->name }}</td>
                                 <td class="px-3 py-1.5">{{ $exam->session }}</td>
-                                <td class="px-3 py-1.5"><bdi dir="ltr">{{ $exam->exam_date->format('d-m-Y') }}</bdi></td>
+                                <td class="px-3 py-1.5"><bdi dir="ltr">{{ $exam->exam_date->format('d/m/Y') }}</bdi></td>
                                 <td class="px-3 py-1.5">{{ $exam->campus?->name ?? bi('All Campuses') }}</td>
                                 <td class="px-3 py-1.5 tabular-nums">{{ $exam->marked_count }}</td>
                                 <td class="px-3 py-1.5">
@@ -136,7 +136,7 @@
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <label class="form-label" for="hifz-exam-date">{{ bi('Date') }}</label>
-                            <input id="hifz-exam-date" type="date" class="form-control" required x-model="form.exam_date">
+                            <x-inputs.date-picker id="hifz-exam-date" required x-model="form.exam_date" />
                         </div>
                         <div>
                             <label class="form-label" for="hifz-exam-session">{{ bi('Session') }}</label>

@@ -46,7 +46,7 @@
     @if ($voucher->isCancelled())
         <div class="cancelled-stamp" role="status">
             {{ bi('Cancelled') }} — {{ $voucher->cancel_reason }}
-            <span class="ltr">({{ $voucher->cancelled_at->format('d-m-Y') }})</span>
+            <span class="ltr">({{ $voucher->cancelled_at->format('d/m/Y') }})</span>
         </div>
     @endif
 
@@ -54,7 +54,7 @@
 
     <div class="meta">
         <div><b>{{ bi('Voucher No.') }}:</b> <span class="ltr">{{ $voucher->voucher_no }}</span></div>
-        <div><b>{{ bi('Date') }}:</b> <span class="ltr">{{ $voucher->date->format('d-m-Y') }}</span></div>
+        <div><b>{{ bi('Date') }}:</b> <span class="ltr">{{ $voucher->date->format('d/m/Y') }}</span></div>
         <div><b>{{ bi('Fund') }}:</b> {{ $voucher->fund?->name }}</div>
         @if ($voucher->reference)
             <div><b>{{ bi('Reference') }}:</b> <span class="ltr">{{ $voucher->reference }}</span></div>

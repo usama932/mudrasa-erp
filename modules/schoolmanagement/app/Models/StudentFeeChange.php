@@ -14,7 +14,7 @@ class StudentFeeChange extends Model
 {
     protected $table = 'school_student_fee_changes';
 
-    protected $fillable = ['student_id', 'effective_from', 'old_monthly_fee', 'old_food_charges', 'changed_by'];
+    protected $fillable = ['student_id', 'effective_from', 'old_monthly_fee', 'old_food_charges', 'old_hostel_charges', 'changed_by'];
 
     protected function casts(): array
     {
@@ -22,6 +22,7 @@ class StudentFeeChange extends Model
             'effective_from' => 'date',
             'old_monthly_fee' => 'decimal:2',
             'old_food_charges' => 'decimal:2',
+            'old_hostel_charges' => 'decimal:2',
         ];
     }
 
