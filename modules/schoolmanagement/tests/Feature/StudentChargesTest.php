@@ -67,8 +67,11 @@ test('editing needs a photo only when none is saved', function () {
     expect($student->fresh()->student_image)->toBe('school/students/photos/a.jpg');
 });
 
-test('a resident needs hostel charges and a non-resident who eats needs meal charges', function () {
-    ($this->store)(['residential_status' => 'resident'])->assertSessionHasErrors('hostel_charges');
+test('hostel charges may be left empty but a non-resident who eats needs meal charges', function () {
+    ($this->store)(['residential_status' => 'resident', 'admission_no' => '26998'])->assertSessionHasNoErrors();
+    expect(app(FeeRateService::class)->currentCharge(Student::sole())['total'])->toBe(1000.0);
+    Student::sole()->forceDelete();
+
     ($this->store)(['food_at_madrasa' => 1])->assertSessionHasErrors('food_charges');
     ($this->store)(['residential_status' => 'resident', 'hostel_charges' => 2500])->assertSessionHasNoErrors();
 

@@ -27,10 +27,12 @@
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Class') }}</dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->schoolClass?->name ?? '—' }}</dd>
                     </div>
+                    @if($student->section)
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Section') }}</dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->section?->name ?? '—' }}</dd>
                     </div>
+                    @endif
                     <div>
                         <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">{{ bi('Admission Date') }}</dt>
                         <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ $student->admission_date?->format('d/m/Y') ?? '—' }}</dd>

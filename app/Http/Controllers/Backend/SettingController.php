@@ -74,6 +74,12 @@ class SettingController extends Controller
             ]);
         }
 
+        $request->validate(
+            ['auth_login_background' => ['nullable', 'image', 'max:5120']],
+            [],
+            ['auth_login_background' => __('Login Page Image')]
+        );
+
         $uploadPath = 'uploads/settings';
 
         // If the error-notifications recipient is left blank, default it to the
@@ -135,7 +141,7 @@ class SettingController extends Controller
     {
         $this->authorize('manage', Setting::class);
 
-        $allowedKeys = ['site_logo_lite', 'site_logo_dark', 'site_icon', 'site_favicon'];
+        $allowedKeys = ['site_logo_lite', 'site_logo_dark', 'site_icon', 'site_favicon', 'auth_login_background'];
 
         $request->validate([
             'option_key' => ['required', 'string', 'in:' . implode(',', $allowedKeys)],

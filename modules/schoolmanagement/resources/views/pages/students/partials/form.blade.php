@@ -95,13 +95,7 @@
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-                <x-inputs.select
-                    name="campus_id"
-                    :label="bi('Campus')"
-                    :options="['' => bi('-- Select Campus --')] + ($campuses ?? [])"
-                    :value="old('campus_id', $student?->campus_id)"
-                    required
-                />
+                @include('schoolmanagement::partials.campus-field', ['value' => $student?->campus_id, 'campuses' => $campuses ?? []])
             </div>
             <div>
                 <x-inputs.select
@@ -118,14 +112,6 @@
                     :options="['' => bi('-- Select Class --')] + ($classes ?? [])"
                     :value="old('class_id', $student?->class_id)"
                     required
-                />
-            </div>
-            <div>
-                <x-inputs.select
-                    name="section_id"
-                    :label="bi('Section')"
-                    :options="['' => bi('-- Select Section --')] + ($sections ?? [])"
-                    :value="old('section_id', $student?->section_id)"
                 />
             </div>
             <div>
@@ -450,24 +436,20 @@ window.schoolStudentForm = function () {
     var leavingSection  = document.getElementById('leaving-date-section');
     var remarksSection  = document.getElementById('status-remarks-section');
 
-    // A charge must be entered only while its field is shown.
-    function showCharge(section, visible) {
-        if (!section) return;
-        section.style.display = visible ? '' : 'none';
-        section.querySelector('input').required = visible;
-    }
-
     function toggleFood() {
         var isNonResident = residentialSel && residentialSel.value === 'non_resident';
         if (foodSection) foodSection.style.display = isNonResident ? '' : 'none';
-        showCharge(hostelCharges, !isNonResident);
+        // Optional: the amount may not be decided yet.
+        if (hostelCharges) hostelCharges.style.display = isNonResident ? 'none' : '';
         if (!isNonResident && foodAtMadrasa) foodAtMadrasa.value = '0';
         toggleFoodCharges();
     }
 
     function toggleFoodCharges() {
         var eats = foodAtMadrasa && foodAtMadrasa.value === '1';
-        showCharge(foodCharges, eats);
+        if (!foodCharges) return;
+        foodCharges.style.display = eats ? '' : 'none';
+        foodCharges.querySelector('input').required = eats;
     }
 
     function toggleEnrollmentFields() {

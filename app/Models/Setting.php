@@ -79,6 +79,8 @@ class Setting extends Model
 
     public const SITE_FAVICON = 'site_favicon';
 
+    public const AUTH_LOGIN_BACKGROUND = 'auth_login_background';
+
     // =========================================================================
     // Analytics & Tracking
     // =========================================================================

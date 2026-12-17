@@ -62,6 +62,19 @@ class ImageService
         return null;
     }
 
+    /**
+     * Uploaded images are saved with the address the site had at that time. Point them
+     * to the address it has now, so they keep working after a move to another host.
+     */
+    public static function currentUrl(mixed $value): mixed
+    {
+        if (! is_string($value) || ! preg_match('#^https?://.+/(uploads/settings/[\w.\-]+)$#i', $value, $match)) {
+            return $value;
+        }
+
+        return File::exists(public_path($match[1])) ? asset($match[1]) : $value;
+    }
+
     public function deleteImageFromPublic(string $imageUrl)
     {
         $urlParts = parse_url($imageUrl);

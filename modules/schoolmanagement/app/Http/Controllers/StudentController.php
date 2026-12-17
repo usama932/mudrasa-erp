@@ -20,7 +20,6 @@ use Modules\SchoolManagement\Services\DepartmentService;
 use Modules\SchoolManagement\Services\FeeRateService;
 use Modules\SchoolManagement\Services\SchoolClassService;
 use Modules\SchoolManagement\Services\SchoolScopeService;
-use Modules\SchoolManagement\Services\SectionService;
 use Modules\SchoolManagement\Services\StudentService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -31,7 +30,6 @@ class StudentController extends SchoolManagementController
         private readonly CampusService $campusService,
         private readonly DepartmentService $departmentService,
         private readonly SchoolClassService $classService,
-        private readonly SectionService $sectionService,
         private readonly FeeRateService $feeRates
     ) {
     }
@@ -152,7 +150,6 @@ class StudentController extends SchoolManagementController
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
             'departments' => $this->departmentService->getDepartmentsDropdown($campusId),
             'classes' => $this->classService->getClassesDropdown($campusId),
-            'sections' => $this->sectionService->getSectionsDropdown($campusId),
         ]);
     }
 
@@ -197,7 +194,7 @@ class StudentController extends SchoolManagementController
     public function edit(int $student): Renderable
     {
         /** @var Student $studentModel */
-        $studentModel = Student::findOrFail($student);
+        $studentModel = Student::query()->forUser(auth()->user())->findOrFail($student);
 
         abort_unless(auth()->user()->can('school_student.edit'), 403);
 
@@ -212,7 +209,6 @@ class StudentController extends SchoolManagementController
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
             'departments' => $this->departmentService->getDepartmentsDropdown($studentModel->campus_id),
             'classes' => $this->classService->getClassesDropdown($studentModel->campus_id),
-            'sections' => $this->sectionService->getSectionsDropdown($studentModel->campus_id, $studentModel->class_id),
         ]);
     }
 

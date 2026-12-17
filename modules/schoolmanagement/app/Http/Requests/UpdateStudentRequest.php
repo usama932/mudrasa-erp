@@ -20,7 +20,7 @@ class UpdateStudentRequest extends FormRequest
 
     public function rules(): array
     {
-        $student = Student::query()->findOrFail($this->route('student'));
+        $student = Student::query()->forUser($this->user())->findOrFail($this->route('student'));
 
         return [
             ...$this->studentRules(),

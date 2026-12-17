@@ -85,13 +85,7 @@
     </h3>
 
     <div class="col-span-2 md:col-span-1">
-        <x-inputs.select
-            name="campus_id"
-            :label="bi('Campus')"
-            :options="['' => bi('-- Select Campus --')] + ($campuses ?? [])"
-            :value="old('campus_id', $teacher?->campus_id)"
-            required
-        />
+        @include('schoolmanagement::partials.campus-field', ['value' => $teacher?->campus_id, 'campuses' => $campuses ?? []])
     </div>
 
     <div class="col-span-2 md:col-span-1">

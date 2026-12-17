@@ -84,6 +84,23 @@
                 </div>
             </div>
         </div>
+
+        <!-- Login Page Image -->
+        <div class="sm:w-1/2">
+            <x-inputs.file-input
+                name="auth_login_background"
+                id="auth_login_background"
+                label="{{ __('Login Page Image') }}"
+                accept="image/*"
+                hint="{{ __('Large photo beside the login form, up to 5 MB. The standard photo shows when this is empty.') }}"
+                :existingAttachment="config('settings.auth_login_background') ?: null"
+                :existingAltText="__('Login Page Image')"
+                removeUrl="{{ route('admin.settings.remove-image') }}"
+                removeOptionKey="auth_login_background"
+                removeConfirmTitle="{{ __('Remove Image') }}"
+                removeConfirmMessage="{{ __('Are you sure you want to remove this image? This action cannot be undone.') }}"
+            />
+        </div>
     </div>
     {!! Hook::applyFilters(SettingFilterHook::SETTINGS_GENERAL_TAB_BEFORE_SECTION_END, '') !!}
 </x-card>

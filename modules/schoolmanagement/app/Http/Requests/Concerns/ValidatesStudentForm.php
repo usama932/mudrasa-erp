@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Modules\SchoolManagement\Http\Requests\Concerns;
 
 use Illuminate\Validation\Rule;
+use Modules\SchoolManagement\Services\SchoolScopeService;
 
 /**
  * Rules shared by the new-student and edit-student forms. They follow the
@@ -13,13 +14,24 @@ use Illuminate\Validation\Rule;
 trait ValidatesStudentForm
 {
     /**
+     * Staff of one campus always save to their own campus.
+     */
+    protected function prepareForValidation(): void
+    {
+        $campusId = SchoolScopeService::getUserCampusId($this->user());
+
+        if ($campusId !== null) {
+            $this->merge(['campus_id' => $campusId]);
+        }
+    }
+
+    /**
      * @return array<string, array<int, mixed>>
      */
     protected function studentRules(): array
     {
-        // Non-residents who eat at the madrasa pay for the day meal, residents for the hostel.
-        $resident = $this->input('residential_status') === 'resident';
-        $paysForMeal = ! $resident && $this->boolean('food_at_madrasa');
+        // Non-residents who eat at the madrasa pay for the day meal.
+        $paysForMeal = $this->input('residential_status') !== 'resident' && $this->boolean('food_at_madrasa');
 
         return [
             'student_name' => ['required', 'string', 'max:191'],
@@ -44,7 +56,7 @@ trait ValidatesStudentForm
             'residential_status' => ['filled', 'in:resident,non_resident'],
             'food_at_madrasa' => ['nullable', 'boolean'],
             'food_charges' => [Rule::requiredIf($paysForMeal), 'nullable', 'numeric', 'min:0', 'max:9999999'],
-            'hostel_charges' => [Rule::requiredIf($resident), 'nullable', 'numeric', 'min:0', 'max:9999999'],
+            'hostel_charges' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
             'enrollment_status' => ['filled', 'in:enrolled,left_self,expelled,completed'],
             'leaving_date' => ['required_unless:enrollment_status,enrolled', 'nullable', 'date'],
             'status_remarks' => ['required_unless:enrollment_status,enrolled', 'nullable', 'string', 'max:2000'],

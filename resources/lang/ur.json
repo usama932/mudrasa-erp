@@ -502,5 +502,14 @@
     "Welcome": "خوش آمدید",
     "Active (can sign in)": "فعال (لاگ ان کر سکتا ہے)",
     "You cannot deactivate your own account.": "آپ اپنا اکاؤنٹ غیر فعال نہیں کر سکتے۔",
-    "Your account is inactive. Please contact the administrator.": "آپ کا اکاؤنٹ غیر فعال ہے۔ براہ کرم منتظم سے رابطہ کریں۔"
+    "Your account is inactive. Please contact the administrator.": "آپ کا اکاؤنٹ غیر فعال ہے۔ براہ کرم منتظم سے رابطہ کریں۔",
+    "General Settings": "عمومی ترتیبات",
+    "Site Name": "ادارے کا نام",
+    "Enter site name": "ادارے کا نام لکھیں",
+    "Site Logo Full (Lite Version)": "لوگو (روشن تھیم)",
+    "Site Logo Full (Dark Version)": "لوگو (ڈارک تھیم اور لاگ اِن صفحہ)",
+    "Site Icon": "چھوٹا آئیکن (رسید پر بھی)",
+    "Site Favicon": "براؤزر ٹیب کا آئیکن",
+    "Login Page Image": "لاگ اِن صفحے کی تصویر",
+    "Large photo beside the login form, up to 5 MB. The standard photo shows when this is empty.": "لاگ اِن فارم کے ساتھ بڑی تصویر، 5 MB تک۔ خالی ہو تو پہلے والی تصویر نظر آئے گی۔"
 }

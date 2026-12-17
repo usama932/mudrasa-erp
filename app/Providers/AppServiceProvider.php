@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Hooks\AdminFilterHook;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\ImageService;
 use App\Services\InstallationService;
 use App\Observers\EmailObserver;
 use App\Services\EmailConnectionService;
@@ -111,7 +112,7 @@ class AppServiceProvider extends ServiceProvider
                 if (Schema::hasTable('settings')) {
                     $settings = Setting::pluck('option_value', 'option_name')->toArray();
                     foreach ($settings as $key => $value) {
-                        config(['settings.' . $key => $value]);
+                        config(['settings.' . $key => ImageService::currentUrl($value)]);
                     }
                 }
             } catch (\Exception $e) {

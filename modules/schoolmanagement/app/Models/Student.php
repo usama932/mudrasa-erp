@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\SchoolManagement\Database\Factories\StudentFactory;
+use Modules\SchoolManagement\Services\SchoolScopeService;
 
 class Student extends Model
 {
@@ -140,6 +141,16 @@ class Student extends Model
     public function scopeActive($query)
     {
         return $query->where('status', true);
+    }
+
+    /**
+     * Students the user may work with: staff of one campus only their own.
+     */
+    public function scopeForUser($query, User $user)
+    {
+        $campusId = SchoolScopeService::getUserCampusId($user);
+
+        return $campusId === null ? $query : $query->where('campus_id', $campusId);
     }
 
     public function scopeForCampus($query, int $campusId)
