@@ -12,12 +12,11 @@
     </div>
 @endif
 
-<div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="mf-receipt-form-grid" data-fund-types='{{ $fundsJson }}'>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="mf-receipt-form-grid" x-data x-init="mfReceiptForm()" data-fund-types='{{ $fundsJson }}'>
 
     <div class="col-span-2 md:col-span-1">
         <x-inputs.select
             name="fund_id"
-            id="mf-fund-id"
             :label="mf_bi('Fund')"
             :options="['' => mf_bi('-- Select Fund --')] + $funds->pluck('name', 'id')->toArray()"
             :value="old('fund_id', $receipt?->fund_id)"
@@ -127,9 +126,10 @@
 
 @push('scripts')
 <script>
-(function () {
+// x-card adds the form to the page only once Alpine runs, so the form calls this itself (x-init).
+window.mfReceiptForm = function () {
     const grid        = document.getElementById('mf-receipt-form-grid');
-    const fundSelect  = document.getElementById('mf-fund-id');
+    const fundSelect  = document.getElementById('fund_id');
     const fundTypes   = JSON.parse(grid.dataset.fundTypes || '{}');
     const feesEls     = document.querySelectorAll('.mf-fees-only');
     const donorEls    = document.querySelectorAll('.mf-donor-only');
@@ -192,6 +192,6 @@
             resultsBox.classList.add('hidden');
         }
     });
-})();
+};
 </script>
 @endpush

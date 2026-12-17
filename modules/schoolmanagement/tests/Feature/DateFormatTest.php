@@ -99,3 +99,9 @@ test('the edit form shows the same calculated age as the profile', function (?st
     'no date of birth uses the saved age' => [null, 8, '8'],
     'under one year' => ['2026-11-17', null, ''],
 ]);
+
+test('the form script starts with the form, which x-card adds to the page late', function () {
+    $this->actingAs($this->admin)->get(route('school.students.create'))->assertOk()
+        ->assertSee('x-init="schoolStudentForm()"', false)
+        ->assertSee('window.schoolStudentForm = function', false);
+});

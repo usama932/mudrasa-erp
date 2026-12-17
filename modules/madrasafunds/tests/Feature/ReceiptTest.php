@@ -139,3 +139,12 @@ test('receipt screens use dd/mm/yyyy dates', function () {
 
     $this->actingAs($this->admin)->getJson(route('admin.madrasafunds.receipts.data'))->assertOk()->assertJsonFragment(['receipt_date' => '05/03/2026']);
 });
+
+test('the receipt form script starts with the form, which x-card adds to the page late', function () {
+    $html = $this->actingAs($this->admin)->get(route('admin.madrasafunds.receipts.create'))->assertOk()
+        ->assertSee('x-init="mfReceiptForm()"', false)
+        ->assertSee('window.mfReceiptForm = function', false)
+        ->getContent();
+
+    expect($html)->toContain('id="fund_id"')->toContain("getElementById('fund_id')");
+});

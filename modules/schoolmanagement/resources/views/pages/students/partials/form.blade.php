@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6" x-data x-init="schoolStudentForm()">
 
     {{-- Account Information (optional) --}}
     <div>
@@ -439,7 +439,8 @@
 
 @push('scripts')
 <script>
-(function () {
+// x-card adds the form to the page only once Alpine runs, so the form calls this itself (x-init).
+window.schoolStudentForm = function () {
     var residentialSel  = document.getElementById('residential_status');
     var foodSection     = document.getElementById('food-section');
     var foodAtMadrasa   = document.getElementById('food_at_madrasa');
@@ -504,6 +505,6 @@
     // init on page load
     toggleFood();
     toggleEnrollmentFields();
-})();
+};
 </script>
 @endpush
