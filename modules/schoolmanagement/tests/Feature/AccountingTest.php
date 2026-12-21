@@ -270,3 +270,16 @@ test('a receipt voucher prints on the madrasa slip, a payment voucher keeps the 
         ->assertOk()
         ->assertViewIs('schoolmanagement::pages.accounts.vouchers.print');
 });
+
+test('a printed payment voucher has the letterhead and leaves out the buttons', function () {
+    config(['settings.app_name' => 'Madrasa Test', 'receipt.title_image' => null]);
+    $voucher = $this->svc->createVoucher(voucher(['type' => 'payment', 'fund_id' => $this->general->id, 'cash_account_id' => $this->cash->id,
+        'items' => [['account_id' => $this->salaries->id, 'amount' => 1200]]]), null, $this->accountant->id);
+
+    $html = $this->actingAs($this->accountant)->get(route('school.accounts.vouchers.show', $voucher->id))->assertOk()->getContent();
+
+    expect($html)->toContain('<h1>Madrasa Test</h1>')
+        ->toContain('.toolbar, .no-print { display: none !important; }')
+        // The page must not style the toolbar again, or print would show it.
+        ->and(substr_count($html, '.toolbar {'))->toBe(1);
+});

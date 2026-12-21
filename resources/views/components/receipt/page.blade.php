@@ -1,8 +1,14 @@
 {{--
     Stand-alone print page for receipt slips (no admin layout around it).
     Slots: $toolbar (extra buttons), default (one or more <x-receipt.slip>).
+    Size: ?size=a4 (sheet printer) or ?size=thermal (80mm receipt printer), default config('receipt.default_size').
 --}}
 @props(['title', 'autoPrint' => false])
+@php
+    $sizes = ['a4' => 'A4', 'thermal' => 'رسید پرنٹر (80mm)'];
+    $size = request()->string('size')->value();
+    $size = isset($sizes[$size]) ? $size : (isset($sizes[config('receipt.default_size')]) ? config('receipt.default_size') : 'a4');
+@endphp
 <!doctype html>
 <html lang="ur" dir="rtl">
 <head>
@@ -22,6 +28,7 @@
         .toolbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 12px; }
         .toolbar a, .toolbar button { font: inherit; line-height: 1.9; padding: 2px 16px; border-radius: 6px; border: 1px solid #c3c7d0; background: #fff; color: #111827; text-decoration: none; cursor: pointer; }
         .toolbar .primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+        .toolbar .current { outline: 2px solid var(--ink); font-weight: 700; }
         .toolbar .danger { background: #b91c1c; border-color: #b91c1c; color: #fff; }
         .toolbar :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
         .notice { text-align: center; color: #047857; font-weight: 700; margin: 0 0 8px; }
@@ -72,8 +79,41 @@
             .slip-field { flex-basis: 100%; }
             .slip-logo { width: 18mm; height: 18mm; }
         }
+        /* 80mm receipt printer: 72mm printable, black only, one copy per cut. */
+        body.thermal { --paper: #fff; --ink: #000; --pen: #000; }
+        .thermal .slips { gap: 4mm; }
+        .thermal .slip { width: 80mm; padding: 2mm 4mm 5mm; print-color-adjust: economy; -webkit-print-color-adjust: economy; }
+        .thermal .slip-frame { border-width: 0.3mm; padding: 2mm 2mm 1.5mm; }
+        .thermal .slip-head { flex-direction: column; gap: 1mm; }
+        /* Thermal prints only black dots: a larger logo, darkened so its light parts do not fade. */
+        .thermal .slip-logo { width: 24mm; height: 24mm; mix-blend-mode: normal; }
+        .thermal .slip-logo::after { content: none; }
+        .thermal .slip-logo img { filter: grayscale(1) brightness(0.8) contrast(1.9); }
+        .thermal .slip-title img { max-height: 16mm; filter: grayscale(1) contrast(1.6); }
+        .thermal .slip-title strong { font-size: 7mm; }
+        .thermal .slip-row { flex-wrap: wrap; gap: 0 2mm; margin-top: 1.2mm; }
+        .thermal .slip-field { flex-basis: 100%; }
+        .thermal .slip-label { font-size: 3.3mm; }
+        .thermal .slip-value { min-height: 6.5mm; font-size: 3.8mm; font-weight: 700; }
+        .thermal .slip-value.small { font-size: 3.3mm; }
+        .thermal .slip-value.number { color: #000; font-size: 4.4mm; letter-spacing: 0.3mm; }
+        .thermal .slip-value.amount { font-size: 6.5mm; }
+        .thermal .slip-meals { flex-basis: 100%; display: flex; align-items: center; gap: 2mm; margin-top: 1mm; }
+        .thermal .slip-meals li { min-width: 9mm; font-size: 3mm; line-height: 1.9; }
+        .thermal .slip-foot { grid-template-columns: 1fr; gap: 1mm; margin-top: 2mm; }
+        .thermal .slip-branch + .slip-branch { border-inline-start: 0; border-top: 0.3mm solid var(--ink); padding-top: 1mm; }
+        .thermal .slip-branch-name { font-size: 3.8mm; }
+        .thermal .slip-branch-address { font-size: 2.9mm; }
+        .thermal .slip-branch-phone { font-size: 3mm; }
+        .thermal .slip-tag { inset-inline: 4mm; bottom: 0.5mm; font-size: 2.4mm; opacity: 1; }
+        .thermal .slip-stamp { left: 50%; top: 50%; border-color: #000; color: #000; opacity: 1; background: #fff; padding: 0 3mm; font-size: 6mm; }
+
         @media print {
             @page { size: A4 portrait; margin: 8mm; }
+            /* Each copy is its own page: the printer cuts after it. The height is set by the script below. */
+            .thermal .slips { display: block; }
+            .thermal .slip { break-after: page; }
+            .thermal .slip:last-child { break-after: auto; }
             body { background: none; }
             .toolbar, .notice { display: none; }
             .slips { padding: 0; }
@@ -81,9 +121,12 @@
         }
     </style>
 </head>
-<body>
+<body class="{{ $size }}">
     <div class="toolbar">
         <button type="button" class="primary" onclick="window.print()">پرنٹ</button>
+        @foreach ($sizes as $key => $label)
+            <a href="{{ request()->fullUrlWithQuery(['size' => $key]) }}" @class(['current' => $key === $size]) @if ($key === $size) aria-current="page" @endif>{{ $label }}</a>
+        @endforeach
         {{ $toolbar ?? '' }}
     </div>
 
@@ -94,6 +137,22 @@
     <main class="slips">
         {{ $slot }}
     </main>
+
+    @if ($size === 'thermal')
+        {{-- The roll has no fixed length: make every page exactly as long as one copy. --}}
+        <style id="thermal-page">@media print { @page { size: 80mm 200mm; margin: 0; } }</style>
+        <script>
+            (function () {
+                const fit = () => {
+                    const px = Math.max(...[...document.querySelectorAll('.slip')].map(s => s.getBoundingClientRect().height), 1);
+                    const mm = Math.ceil(px * 25.4 / 96) + 2;
+                    document.getElementById('thermal-page').textContent = '@media print { @page { size: 80mm ' + mm + 'mm; margin: 0; } }';
+                };
+                window.addEventListener('beforeprint', fit);
+                window.addEventListener('load', () => (document.fonts?.ready ?? Promise.resolve()).then(fit));
+            })();
+        </script>
+    @endif
 
     @if ($autoPrint)
         {{-- Wait for the Urdu fonts, otherwise the first print uses a fallback face. --}}

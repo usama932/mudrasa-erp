@@ -13,6 +13,9 @@ declare(strict_types=1);
 */
 
 return [
+    // thermal (80mm receipt printer) or a4 (sheet printer); each receipt page can switch.
+    'default_size' => env('RECEIPT_SIZE', 'thermal'),
+
     // Calligraphic name, relative to public/. When missing, the app name is printed as text.
     'title_image' => 'images/receipt/title.png',
     'title_text' => 'مدرسہ محمدیہ دارالقرآن',

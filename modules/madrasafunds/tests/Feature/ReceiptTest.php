@@ -148,3 +148,13 @@ test('the receipt form script starts with the form, which x-card adds to the pag
 
     expect($html)->toContain('id="fund_id"')->toContain("getElementById('fund_id')");
 });
+
+test('a receipt prints on the 80mm receipt printer with both copies', function () {
+    $receipt = Receipt::factory()->create();
+
+    $this->actingAs($this->admin)->get(route('admin.madrasafunds.receipts.print', [$receipt, 'size' => 'thermal', 'noprint' => 1]))
+        ->assertOk()
+        ->assertSee('<body class="thermal">', false)
+        ->assertSee('ادا کنندہ کی کاپی')
+        ->assertSee('دفتر کی کاپی');
+});
