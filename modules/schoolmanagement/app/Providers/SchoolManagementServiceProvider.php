@@ -2,6 +2,8 @@
 
 namespace Modules\SchoolManagement\Providers;
 
+use App\Enums\Hooks\AdminFilterHook;
+use App\Support\Facades\Hook;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\SchoolManagement\Services\ModuleService;
@@ -49,6 +51,10 @@ class SchoolManagementServiceProvider extends ServiceProvider
         $this->app->register(EventServiceProvider::class);
         $this->app->register(RouteServiceProvider::class);
         $this->app->register(LivewireServiceProvider::class);
+
+        // The module has a public website at "/", so core must not send "/" to /admin.
+        // Core checks this in AppServiceProvider::boot(), so add it before any provider boots.
+        $this->app->booting(fn () => Hook::addFilter(AdminFilterHook::ADMIN_SITE_ONLY, fn () => false));
     }
 
     /**

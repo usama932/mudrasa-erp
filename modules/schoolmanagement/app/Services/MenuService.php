@@ -69,6 +69,17 @@ class MenuService
                 ],
             ],
             [
+                'id' => 'school-website', 'label' => 'Website', 'icon' => 'lucide:globe', 'priority' => 8,
+                'pattern' => 'school.website.*|school.admissions.*',
+                'children' => [
+                    ['Admission Applications', 'lucide:inbox', 'school.admissions.index', 'school_admission.view', 1],
+                    ['News & Announcements', 'lucide:megaphone', 'school.website.posts.index', 'school_website.manage', 2],
+                    ['Photo Gallery', 'lucide:images', 'school.website.photos.index', 'school_website.manage', 3],
+                    ['Website Settings', 'lucide:settings-2', 'school.website.settings', 'school_website.manage', 4],
+                    ['View Website', 'lucide:external-link', 'website.home', ['school_website.manage', 'school_admission.view'], 5],
+                ],
+            ],
+            [
                 'id' => 'school-salaries', 'label' => 'Salaries', 'icon' => 'lucide:banknote', 'priority' => 6,
                 'pattern' => 'school.salaries.*',
                 'children' => [

@@ -88,6 +88,14 @@ class ModuleService
                 'permissions' => ['school_salary.pay', 'school_salary.view'],
             ],
             [
+                'group_name' => 'school_website',
+                'permissions' => ['school_website.manage'],
+            ],
+            [
+                'group_name' => 'school_admission',
+                'permissions' => ['school_admission.view', 'school_admission.manage'],
+            ],
+            [
                 'group_name' => 'school_accounts',
                 'permissions' => ['school_accounts.view', 'school_accounts.entry', 'school_accounts.cancel', 'school_accounts.manage'],
             ],

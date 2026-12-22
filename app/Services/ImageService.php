@@ -72,7 +72,10 @@ class ImageService
             return $value;
         }
 
-        return File::exists(public_path($match[1])) ? asset($match[1]) : $value;
+        // Settings load before the request is known, so give a path from the site root, not a full address.
+        $base = rtrim((string) parse_url((string) config('app.url'), PHP_URL_PATH), '/');
+
+        return File::exists(public_path($match[1])) ? $base . '/' . $match[1] : $value;
     }
 
     public function deleteImageFromPublic(string $imageUrl)

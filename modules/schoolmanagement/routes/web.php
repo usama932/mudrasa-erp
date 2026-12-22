@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\SchoolManagement\Http\Controllers\AccountController;
 use Modules\SchoolManagement\Http\Controllers\AccountReportController;
+use Modules\SchoolManagement\Http\Controllers\AdmissionApplicationController;
 use Modules\SchoolManagement\Http\Controllers\AttendanceController;
 use Modules\SchoolManagement\Http\Controllers\CampusController;
 use Modules\SchoolManagement\Http\Controllers\DashboardController;
@@ -24,6 +25,10 @@ use Modules\SchoolManagement\Http\Controllers\StudentController;
 use Modules\SchoolManagement\Http\Controllers\SubjectController;
 use Modules\SchoolManagement\Http\Controllers\TeacherController;
 use Modules\SchoolManagement\Http\Controllers\VoucherController;
+use Modules\SchoolManagement\Http\Controllers\Website\AdmissionController;
+use Modules\SchoolManagement\Http\Controllers\Website\MediaController;
+use Modules\SchoolManagement\Http\Controllers\Website\PageController;
+use Modules\SchoolManagement\Http\Controllers\WebsiteAdminController;
 
 Route::middleware(['auth', 'verified'])
     ->prefix('admin/school')
@@ -142,6 +147,24 @@ Route::middleware(['auth', 'verified'])
             Route::get('reports/funds', [AccountReportController::class, 'funds'])->name('reports.funds');
         });
 
+        // Public website and admission requests
+        Route::prefix('website')->name('website.')->group(function () {
+            Route::get('settings', [WebsiteAdminController::class, 'settings'])->name('settings');
+            Route::put('settings', [WebsiteAdminController::class, 'updateSettings'])->name('settings.update');
+            Route::get('posts', [WebsiteAdminController::class, 'posts'])->name('posts.index');
+            Route::get('posts/create', [WebsiteAdminController::class, 'createPost'])->name('posts.create');
+            Route::post('posts', [WebsiteAdminController::class, 'storePost'])->name('posts.store');
+            Route::get('posts/{post}/edit', [WebsiteAdminController::class, 'editPost'])->name('posts.edit');
+            Route::put('posts/{post}', [WebsiteAdminController::class, 'updatePost'])->name('posts.update');
+            Route::delete('posts/{post}', [WebsiteAdminController::class, 'destroyPost'])->name('posts.destroy');
+            Route::get('photos', [WebsiteAdminController::class, 'photos'])->name('photos.index');
+            Route::post('photos', [WebsiteAdminController::class, 'storePhotos'])->name('photos.store');
+            Route::delete('photos/{photo}', [WebsiteAdminController::class, 'destroyPhoto'])->name('photos.destroy');
+        });
+        Route::get('admissions', [AdmissionApplicationController::class, 'index'])->name('admissions.index');
+        Route::get('admissions/{application}', [AdmissionApplicationController::class, 'show'])->name('admissions.show');
+        Route::patch('admissions/{application}', [AdmissionApplicationController::class, 'update'])->name('admissions.update');
+
         // Salaries
         Route::get('salaries', [SalaryController::class, 'index'])->name('salaries.index');
         Route::get('salaries/history', [SalaryController::class, 'history'])->name('salaries.history');
@@ -149,3 +172,20 @@ Route::middleware(['auth', 'verified'])
         Route::get('salaries/{payment}/slip', [SalaryController::class, 'slip'])->name('salaries.slip');
         Route::delete('salaries/{payment}', [SalaryController::class, 'destroy'])->name('salaries.destroy');
     });
+
+// Public madrasa website (no login).
+Route::name('website.')->group(function () {
+    Route::get('/', [PageController::class, 'home'])->name('home');
+    Route::get('about', [PageController::class, 'about'])->name('about');
+    Route::get('programs', [PageController::class, 'programs'])->name('programs');
+    Route::get('programs/{program}', [PageController::class, 'program'])->whereAlpha('program')->name('program');
+    Route::get('campuses', [PageController::class, 'campuses'])->name('campuses');
+    Route::get('gallery', [PageController::class, 'gallery'])->name('gallery');
+    Route::get('news', [PageController::class, 'news'])->name('news');
+    Route::get('news/{post}', [PageController::class, 'post'])->whereNumber('post')->name('post');
+    Route::get('contact', [PageController::class, 'contact'])->name('contact');
+    Route::get('admission', [AdmissionController::class, 'create'])->name('admission');
+    Route::post('admission', [AdmissionController::class, 'store'])->middleware('throttle:5,10')->name('admission.store');
+    Route::get('website-media/{type}/{id}', MediaController::class)->whereIn('type', ['photos', 'posts'])->whereNumber('id')->name('media');
+    Route::get('sitemap.xml', [PageController::class, 'sitemap'])->name('sitemap');
+});

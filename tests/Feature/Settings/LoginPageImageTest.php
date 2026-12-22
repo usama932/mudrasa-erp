@@ -81,7 +81,7 @@ test('images saved under an old address are shown from the present one', functio
     File::ensureDirectoryExists($public . '/uploads/settings');
     File::put($public . '/uploads/settings/logo_1.png', 'x');
 
-    expect(ImageService::currentUrl('http://127.0.0.1:9000/uploads/settings/logo_1.png'))->toBe(asset('uploads/settings/logo_1.png'))
+    expect(ImageService::currentUrl('http://127.0.0.1:9000/uploads/settings/logo_1.png'))->toBe('/uploads/settings/logo_1.png')
         ->and(ImageService::currentUrl('https://cdn.example.com/uploads/settings/other.png'))->toBe('https://cdn.example.com/uploads/settings/other.png')
         ->and(ImageService::currentUrl('Madrasa'))->toBe('Madrasa')
         ->and(ImageService::currentUrl(null))->toBeNull();
