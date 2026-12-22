@@ -120,6 +120,7 @@ class SectionController extends SchoolManagementController
 
     public function show(int $section): Renderable
     {
+        $this->ensureOwnCampus(Section::class, $section);
         $sectionModel = Section::with(['campus', 'schoolClass', 'students'])->findOrFail($section);
 
         abort_unless(auth()->user()->can('school_section.view'), 403);
@@ -135,6 +136,7 @@ class SectionController extends SchoolManagementController
 
     public function edit(int $section): Renderable
     {
+        $this->ensureOwnCampus(Section::class, $section);
         $sectionModel = Section::findOrFail($section);
 
         abort_unless(auth()->user()->can('school_section.edit'), 403);
@@ -154,6 +156,7 @@ class SectionController extends SchoolManagementController
 
     public function update(UpdateSectionRequest $request, int $section): RedirectResponse
     {
+        $this->ensureOwnCampus(Section::class, $section);
         $this->sectionService->update($section, $request->validated());
 
         session()->flash('success', bi('Section updated successfully.'));
@@ -163,6 +166,7 @@ class SectionController extends SchoolManagementController
 
     public function destroy(Request $request, int $section): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Section::class, $section);
         abort_unless(auth()->user()->can('school_section.delete'), 403);
 
         $this->sectionService->delete($section);

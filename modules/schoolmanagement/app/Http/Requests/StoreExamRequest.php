@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\SchoolManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\SchoolManagement\Http\Requests\Concerns\UsesOwnCampus;
 
 class StoreExamRequest extends FormRequest
 {
+    use UsesOwnCampus;
+
     public function authorize(): bool
     {
         return $this->user()->can('school_exam.manage');
@@ -16,7 +19,7 @@ class StoreExamRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'class_id' => ['required', 'integer', 'exists:school_classes,id'],
+            'class_id' => ['required', 'integer', $this->inOwnCampus('school_classes')],
             'name' => ['required', 'string', 'max:150'],
             'session' => ['nullable', 'string', 'max:30'],
             'start_date' => ['nullable', 'date'],

@@ -80,9 +80,17 @@ class PageController extends SchoolManagementController
         return view('schoolmanagement::website.contact', ['campuses' => $this->website->campuses()]);
     }
 
+    public function rules(): View
+    {
+        return view('schoolmanagement::website.rules', [
+            'rules' => config('schoolmanagement.website.rules'),
+            'campuses' => $this->website->campuses(),
+        ]);
+    }
+
     public function sitemap(): Response
     {
-        $urls = collect(['website.home', 'website.about', 'website.programs', 'website.campuses', 'website.gallery', 'website.news', 'website.contact', 'website.admission'])
+        $urls = collect(['website.home', 'website.about', 'website.programs', 'website.campuses', 'website.gallery', 'website.news', 'website.contact', 'website.rules', 'website.admission'])
             ->map(fn ($name) => route($name))
             ->merge(collect(array_keys($this->website->programs()))->map(fn ($slug) => route('website.program', $slug)))
             ->merge(WebsitePost::query()->visible()->pluck('id')->map(fn ($id) => route('website.post', $id)));

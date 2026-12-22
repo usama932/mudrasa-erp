@@ -48,6 +48,6 @@
             </table>
         </section>
     @empty
-        <p class="empty">{{ bi('No records found.') }}</p>
+        @include('schoolmanagement::pages.hifz-exams.sheets.partials.empty')
     @endforelse
 @endsection

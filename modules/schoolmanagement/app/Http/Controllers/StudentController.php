@@ -164,6 +164,7 @@ class StudentController extends SchoolManagementController
 
     public function show(int $student): Renderable
     {
+        $this->ensureOwnCampus(Student::class, $student);
         /** @var Student $studentModel */
         $studentModel = Student::with(['campus', 'department', 'schoolClass', 'section'])->findOrFail($student);
 
@@ -183,6 +184,7 @@ class StudentController extends SchoolManagementController
      */
     public function photo(int $student): StreamedResponse
     {
+        $this->ensureOwnCampus(Student::class, $student);
         abort_unless(auth()->user()->can('school_student.view'), 403);
 
         $path = Student::query()->findOrFail($student)->student_image;
@@ -234,6 +236,7 @@ class StudentController extends SchoolManagementController
 
     public function recordLeaving(RecordStudentLeavingRequest $request, int $student): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Student::class, $student);
         $this->studentService->recordLeaving($student, $request->validated());
 
         if ($request->wantsJson()) {
@@ -247,6 +250,7 @@ class StudentController extends SchoolManagementController
 
     public function readmit(Request $request, int $student): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Student::class, $student);
         abort_unless(auth()->user()->can('school_student.edit'), 403);
 
         $this->studentService->readmit($student);
@@ -262,6 +266,7 @@ class StudentController extends SchoolManagementController
 
     public function updateParaQuantity(UpdateParaQuantityRequest $request, int $student): JsonResponse
     {
+        $this->ensureOwnCampus(Student::class, $student);
         $data = $request->validated();
         $studentModel = $this->studentService->updateParaQuantity($student, (float) $data['para_quantity'], $data['para_detail'] ?? null);
 
@@ -288,6 +293,7 @@ class StudentController extends SchoolManagementController
 
     public function destroy(Request $request, int $student): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Student::class, $student);
         abort_unless(auth()->user()->can('school_student.delete'), 403);
 
         $this->studentService->delete($student);

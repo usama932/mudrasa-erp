@@ -25,11 +25,13 @@
         'website.campuses' => 'کیمپس',
         'website.news' => 'خبریں',
         'website.gallery' => 'گیلری',
+        'website.rules' => 'ضوابط',
         'website.contact' => 'رابطہ',
     ];
     $pageTitle = trim($__env->yieldContent('title'));
     $fullTitle = $pageTitle !== '' ? $pageTitle . ' | ' . $siteName : $siteName;
-    $description = trim($__env->yieldContent('description')) ?: 'حفظِ قرآن، گردان اور ترجمۂ قرآن کی تعلیم — ' . $siteName . '، واہ کینٹ';
+    $description = trim($__env->yieldContent('description')) ?: $siteName . ' واہ کینٹ: حفظِ قرآن، گردان، ترجمۃ القرآن اور 6 سالہ حفظ و میٹرک پروگرام۔';
+    $plain = fn (?string $text) => $text === null ? null : trim(preg_replace('/[\x{2066}-\x{2069}]/u', '', $text));
     $image = url(trim($__env->yieldContent('image')) ?: ($logo ?: $site->heroImage()));
     $jsonLd = json_encode([
         '@context' => 'https://schema.org',
@@ -39,10 +41,17 @@
                 'name' => $siteName,
                 'url' => route('website.home'),
                 'logo' => $logo ? url($logo) : null,
+                'alternateName' => 'Madrasa Muhammadia Dar ul Quran Wah Cantt',
+                'description' => $description,
+                'foundingDate' => (string) config('schoolmanagement.website.founded'),
+                'founder' => config('schoolmanagement.website.founder') ? ['@type' => 'Person', 'name' => config('schoolmanagement.website.founder')] : null,
                 'telephone' => $phone,
                 'email' => $email,
                 'sameAs' => array_values($socials) ?: null,
-                'address' => $campuses->map(fn ($c) => ['@type' => 'PostalAddress', 'streetAddress' => $c['address'], 'addressLocality' => 'Wah Cantt', 'addressCountry' => 'PK'])->values()->all(),
+                'areaServed' => 'Wah Cantt',
+                'knowsAbout' => collect($site->programs())->pluck('title')->values()->all(),
+                'address' => $campuses->map(fn ($c) => ['@type' => 'PostalAddress', 'streetAddress' => $plain($c['address']), 'addressLocality' => 'Wah Cantt', 'addressRegion' => 'Punjab', 'addressCountry' => 'PK'])->values()->all(),
+                'department' => $campuses->map(fn ($c) => array_filter(['@type' => 'EducationalOrganization', 'name' => $siteName . ' — ' . $c['label'] . ' (' . $c['name'] . ')', 'telephone' => $c['phone'], 'address' => ['@type' => 'PostalAddress', 'streetAddress' => $plain($c['address']), 'addressLocality' => 'Wah Cantt', 'addressCountry' => 'PK']]))->values()->all(),
             ]),
             ['@type' => 'WebSite', 'name' => $siteName, 'url' => route('website.home'), 'inLanguage' => 'ur'],
         ],
@@ -55,12 +64,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ $fullTitle }}</title>
     <meta name="description" content="{{ $description }}">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <meta name="theme-color" content="#0f5132">
+    <meta name="geo.region" content="PK-PB">
+    <meta name="geo.placename" content="Wah Cantt">
     <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="alternate" hreflang="ur" href="{{ url()->current() }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:title" content="{{ $fullTitle }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:image" content="{{ $image }}">
+    <meta property="og:image:alt" content="{{ $siteName }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="ur_PK">
     <meta name="twitter:card" content="summary_large_image">
@@ -70,9 +85,10 @@
     <link rel="icon" href="{{ config('settings.site_favicon') ?: ($logo ?: asset('favicon.ico')) }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&family=Outfit:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Nastaliq+Urdu:wght@400..700&family=Outfit:wght@400..700&display=swap" rel="stylesheet">
     <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js" defer></script>
     <script type="application/ld+json">{!! $jsonLd !!}</script>
+    @stack('head')
     @include('schoolmanagement::website.partials.styles')
 </head>
 <body>
@@ -121,6 +137,11 @@
                     <a href="{{ route($route) }}" @if (request()->routeIs($route, $route . '.*', $route === 'website.programs' ? 'website.program' : '__', $route === 'website.news' ? 'website.post' : '__')) aria-current="page" @endif>{{ $label }}</a>
                 @endforeach
                 <a href="{{ route('website.admission') }}" class="btn btn-gold nav-cta">داخلہ فارم</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}" class="btn btn-green nav-account"><iconify-icon icon="lucide:layout-dashboard" aria-hidden="true"></iconify-icon> ڈیش بورڈ</a>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-outline-dark nav-account" rel="nofollow"><iconify-icon icon="lucide:log-in" aria-hidden="true"></iconify-icon> لاگ اِن</a>
+                @endauth
             </nav>
         </div>
     </header>
@@ -180,7 +201,11 @@
         <div class="footer-bottom">
             <div class="wrap footer-bottom-in">
                 <span>© {{ now()->year }} {{ $siteName }} — جملہ حقوق محفوظ ہیں</span>
-                <a href="{{ route('login') }}" rel="nofollow">عملہ لاگ اِن</a>
+                @auth
+                    <a href="{{ route('admin.dashboard') }}">ڈیش بورڈ</a>
+                @else
+                    <a href="{{ route('login') }}" rel="nofollow">عملہ لاگ اِن</a>
+                @endauth
             </div>
         </div>
     </footer>

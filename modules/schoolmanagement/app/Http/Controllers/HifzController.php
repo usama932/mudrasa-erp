@@ -69,6 +69,7 @@ class HifzController extends SchoolManagementController
      */
     public function student(Request $request, int $student): Renderable|View
     {
+        $this->ensureOwnCampus(Student::class, $student);
         abort_unless(auth()->user()->can('school_hifz.view'), 403);
 
         $studentModel = Student::with(['schoolClass', 'campus'])->findOrFail($student);

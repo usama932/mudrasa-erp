@@ -846,4 +846,11 @@ return [
     'Edit Post' => 'خبر میں ترمیم',
     'Admission Applications' => 'داخلے کی درخواستیں',
     'Application updated.' => 'درخواست اپ ڈیٹ ہو گئی۔',
+    'Class Exam Sheet' => 'جماعت وار امتحانی شیٹ',
+    'Examiner' => 'ممتحن',
+    'Amount memorised' => 'مقدارِ خواندگی',
+    'No students for this sheet.' => 'اس شیٹ کے لیے کوئی طالب علم نہیں۔',
+    'This exam is for :campus only, and no enrolled student of that campus matches.' => 'یہ امتحان صرف :campus کے لیے ہے، اور اس کیمپس کا کوئی زیرِ تعلیم طالب علم اس میں نہیں آتا۔',
+    'If the exam is for another campus, edit the exam in the Hifz Exams list and choose that campus, or "All Campuses".' => 'اگر امتحان کسی اور کیمپس کا ہے تو حفظ امتحان کی فہرست میں امتحان میں ترمیم کر کے وہ کیمپس، یا "تمام کیمپس" منتخب کریں۔',
+    'No enrolled student matches the chosen class or category.' => 'منتخب جماعت یا کیٹیگری میں کوئی زیرِ تعلیم طالب علم نہیں۔',
 ];

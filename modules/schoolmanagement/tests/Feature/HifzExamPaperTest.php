@@ -107,3 +107,43 @@ test('only exam managers see the paper, and a both-campus paper is written by ad
     $this->exam->update(['campus_id' => Campus::factory()->create()->id]);
     ($this->put13)([$this->sub['ضبط'] => ['y']])->assertNotFound();
 });
+
+test('the class exam sheet lists each class with an empty box for every subject', function () {
+    $a = Student::factory()->create(['student_name' => 'Hamza', 'father_name' => 'Abdullah', 'para_quantity' => 10, 'para_detail' => 'گیارہویں کا نصف', 'enrollment_status' => 'enrolled']);
+    Student::factory()->create(['student_name' => 'Bilal', 'para_quantity' => 25, 'enrollment_status' => 'enrolled']);
+
+    $this->actingAs($this->admin);
+    $html = $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'class', 'class_id' => $a->class_id]))->assertOk()
+        ->assertSee('Hamza')->assertSee('Abdullah')->assertSee('گیارہویں کا نصف')->assertDontSee('Bilal')
+        ->getContent();
+
+    foreach (['ضبط', 'تجوید', 'لہجہ', 'گزشتہ جائزہ', 'حاضری', 'تربیتی نصاب', 'ترجمہ'] as $subject) {
+        expect($html)->toContain('>' . $subject . '<small>');
+    }
+
+    // Teachers who enter marks may print it too.
+    $teacher = User::factory()->create();
+    $teacher->givePermissionTo('school_exam.marks');
+    $this->actingAs($teacher)->get(route('school.hifz-exams.sheets', [$this->exam->id, 'class']))->assertOk();
+});
+
+test('the exam list links to the class exam sheet for teachers who enter marks', function () {
+    $sheet = route('school.hifz-exams.sheets', [$this->exam->id, 'class']);
+
+    $teacher = User::factory()->create();
+    $teacher->givePermissionTo('school_exam.marks');
+    $this->actingAs($teacher)->get(route('school.hifz-exams.index'))->assertOk()->assertSee($sheet, false);
+
+    $viewer = User::factory()->create();
+    $viewer->givePermissionTo('school_exam.view');
+    $this->actingAs($viewer)->get(route('school.hifz-exams.index'))->assertOk()->assertDontSee($sheet, false);
+});
+
+test('an empty sheet says why: the exam belongs to a campus without students', function () {
+    $empty = Campus::factory()->create(['name' => 'Empty Campus']);
+    $exam = \Modules\SchoolManagement\Models\HifzExam::create(['name' => 'Annual', 'exam_date' => now()->toDateString(), 'campus_id' => $empty->id]);
+    Student::factory()->create(['enrollment_status' => 'enrolled', 'para_quantity' => 5]);
+
+    $this->actingAs($this->admin)->get(route('school.hifz-exams.sheets', [$exam->id, 'class']))->assertOk()
+        ->assertSee('Empty Campus')->assertSee('All Campuses');
+});

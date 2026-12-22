@@ -121,6 +121,7 @@ class SchoolClassController extends SchoolManagementController
 
     public function show(int $class): Renderable
     {
+        $this->ensureOwnCampus(SchoolClass::class, $class);
         $schoolClass = SchoolClass::with(['campus', 'department', 'sections', 'students'])->findOrFail($class);
 
         abort_unless(auth()->user()->can('school_class.view'), 403);
@@ -136,6 +137,7 @@ class SchoolClassController extends SchoolManagementController
 
     public function edit(int $class): Renderable
     {
+        $this->ensureOwnCampus(SchoolClass::class, $class);
         $schoolClass = SchoolClass::findOrFail($class);
 
         abort_unless(auth()->user()->can('school_class.edit'), 403);
@@ -155,6 +157,7 @@ class SchoolClassController extends SchoolManagementController
 
     public function update(UpdateSchoolClassRequest $request, int $class): RedirectResponse
     {
+        $this->ensureOwnCampus(SchoolClass::class, $class);
         $this->classService->update($class, $request->validated());
 
         session()->flash('success', bi('Class updated successfully.'));
@@ -164,6 +167,7 @@ class SchoolClassController extends SchoolManagementController
 
     public function destroy(Request $request, int $class): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(SchoolClass::class, $class);
         abort_unless(auth()->user()->can('school_class.delete'), 403);
 
         $this->classService->delete($class);

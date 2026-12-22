@@ -119,7 +119,7 @@ Route::middleware(['auth', 'verified'])
             Route::post('{exam}/apply-setup', [HifzExamController::class, 'applySetup'])->name('apply-setup');
             Route::get('{exam}/paper', [HifzExamPaperController::class, 'edit'])->name('paper');
             Route::put('{exam}/paper', [HifzExamPaperController::class, 'update'])->name('paper.update');
-            Route::get('{exam}/sheets/{type}', [HifzExamSheetController::class, 'show'])->whereIn('type', ['exam', 'entry', 'seating', 'overview'])->name('sheets');
+            Route::get('{exam}/sheets/{type}', [HifzExamSheetController::class, 'show'])->whereIn('type', ['exam', 'entry', 'class', 'seating', 'overview'])->name('sheets');
             Route::get('{exam}/results', [HifzExamController::class, 'results'])->name('results');
             Route::get('{exam}/print', [HifzExamController::class, 'print'])->name('print');
             Route::get('{exam}/cards', [HifzExamController::class, 'cards'])->name('cards');
@@ -178,12 +178,13 @@ Route::name('website.')->group(function () {
     Route::get('/', [PageController::class, 'home'])->name('home');
     Route::get('about', [PageController::class, 'about'])->name('about');
     Route::get('programs', [PageController::class, 'programs'])->name('programs');
-    Route::get('programs/{program}', [PageController::class, 'program'])->whereAlpha('program')->name('program');
+    Route::get('programs/{program}', [PageController::class, 'program'])->where('program', '[a-z\-]+')->name('program');
     Route::get('campuses', [PageController::class, 'campuses'])->name('campuses');
     Route::get('gallery', [PageController::class, 'gallery'])->name('gallery');
     Route::get('news', [PageController::class, 'news'])->name('news');
     Route::get('news/{post}', [PageController::class, 'post'])->whereNumber('post')->name('post');
     Route::get('contact', [PageController::class, 'contact'])->name('contact');
+    Route::get('rules', [PageController::class, 'rules'])->name('rules');
     Route::get('admission', [AdmissionController::class, 'create'])->name('admission');
     Route::post('admission', [AdmissionController::class, 'store'])->middleware('throttle:5,10')->name('admission.store');
     Route::get('website-media/{type}/{id}', MediaController::class)->whereIn('type', ['photos', 'posts'])->whereNumber('id')->name('media');

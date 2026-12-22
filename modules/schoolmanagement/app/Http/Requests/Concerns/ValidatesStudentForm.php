@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Modules\SchoolManagement\Http\Requests\Concerns;
 
 use Illuminate\Validation\Rule;
-use Modules\SchoolManagement\Services\SchoolScopeService;
 
 /**
  * Rules shared by the new-student and edit-student forms. They follow the
@@ -13,17 +12,7 @@ use Modules\SchoolManagement\Services\SchoolScopeService;
  */
 trait ValidatesStudentForm
 {
-    /**
-     * Staff of one campus always save to their own campus.
-     */
-    protected function prepareForValidation(): void
-    {
-        $campusId = SchoolScopeService::getUserCampusId($this->user());
-
-        if ($campusId !== null) {
-            $this->merge(['campus_id' => $campusId]);
-        }
-    }
+    use UsesOwnCampus;
 
     /**
      * @return array<string, array<int, mixed>>
@@ -36,9 +25,9 @@ trait ValidatesStudentForm
         return [
             'student_name' => ['required', 'string', 'max:191'],
             'campus_id' => ['required', 'integer', 'exists:school_campuses,id'],
-            'department_id' => ['nullable', 'integer', 'exists:school_departments,id'],
-            'class_id' => ['required', 'integer', 'exists:school_classes,id'],
-            'section_id' => ['nullable', 'integer', 'exists:school_sections,id'],
+            'department_id' => ['nullable', 'integer', $this->inOwnCampus('school_departments')],
+            'class_id' => ['required', 'integer', $this->inOwnCampus('school_classes')],
+            'section_id' => ['nullable', 'integer', $this->inOwnCampus('school_sections')],
             'admission_date' => ['required', 'date'],
             'father_name' => ['nullable', 'string', 'max:191'],
             'b_form_no' => ['nullable', 'string', 'max:50'],

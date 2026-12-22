@@ -14,7 +14,8 @@ use Modules\SchoolManagement\Services\SchoolScopeService;
 
 /**
  * Blank sheets to print before a hifz exam: the examiner's sheet, the class
- * teacher's entry sheet, the seating list and the category overview.
+ * teacher's entry sheet, the class-wise exam sheet, the seating list and the
+ * category overview.
  */
 class HifzExamSheetController extends SchoolManagementController
 {
@@ -57,6 +58,7 @@ class HifzExamSheetController extends SchoolManagementController
             'blank' => $blank,
             'papers' => $papers,
             'classes' => $rows->groupBy('class_id'),
+            'subjects' => $this->setup->forExam($model)['subjects'],
             'teacherSubjects' => collect($this->setup->forExam($model)['subjects'])->reject(fn ($s) => ! empty($s['in_paper']))->values(),
             'withoutParas' => $categoryId ? 0 : $rows->whereNull('category_id')->count(),
             'letterhead' => HifzExamSetupService::letterhead($model->campus?->name ?? $rows->first()['campus'] ?? null),

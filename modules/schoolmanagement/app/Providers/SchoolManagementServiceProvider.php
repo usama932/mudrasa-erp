@@ -3,6 +3,7 @@
 namespace Modules\SchoolManagement\Providers;
 
 use App\Enums\Hooks\AdminFilterHook;
+use App\Enums\Hooks\AuthFilterHook;
 use App\Support\Facades\Hook;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
@@ -54,7 +55,14 @@ class SchoolManagementServiceProvider extends ServiceProvider
 
         // The module has a public website at "/", so core must not send "/" to /admin.
         // Core checks this in AppServiceProvider::boot(), so add it before any provider boots.
-        $this->app->booting(fn () => Hook::addFilter(AdminFilterHook::ADMIN_SITE_ONLY, fn () => false));
+        $this->app->booting(function () {
+            Hook::addFilter(AdminFilterHook::ADMIN_SITE_ONLY, fn () => false);
+
+            // "/" is the website now: after login (or sign-up) staff go to the admin dashboard instead.
+            $toDashboard = fn ($path) => in_array(rtrim((string) $path, '/'), ['', rtrim(url('/'), '/')], true) ? '/admin' : $path;
+            Hook::addFilter(AuthFilterHook::LOGIN_REDIRECT_PATH, $toDashboard);
+            Hook::addFilter(AuthFilterHook::REGISTER_REDIRECT_PATH, $toDashboard);
+        });
     }
 
     /**

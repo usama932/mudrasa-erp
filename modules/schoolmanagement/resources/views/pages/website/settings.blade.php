@@ -52,7 +52,7 @@
         <x-card>
             <x-slot name="header">{{ bi('Programme details') }}</x-slot>
             <p class="mb-3 text-sm text-gray-500">{{ bi('Timings, fees, age and other details, one per line. They appear on each programme page.') }}</p>
-            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                 @foreach ($programs as $slug => $program)
                     <div>
                         <label class="form-label" for="website_program_{{ $slug }}">{{ $program['title'] }}</label>

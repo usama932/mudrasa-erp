@@ -28,7 +28,7 @@ class WebsiteService
         'website_head_name', 'website_head_title', 'website_head_message',
         'website_email', 'website_whatsapp', 'website_facebook', 'website_youtube', 'website_instagram',
         'website_office_hours',
-        'website_program_hifz', 'website_program_gardan', 'website_program_tarjuma',
+        'website_program_hifz', 'website_program_gardan', 'website_program_tarjuma', 'website_program_hifz-matric',
     ];
 
     public function __construct(private readonly SettingService $settings)
@@ -100,6 +100,7 @@ class WebsiteService
 
         return collect((array) config('receipt.branches', []))->map(function (array $branch) use ($dbCampuses, $number) {
             $match = $dbCampuses->first(fn (Campus $c) => $number($c->name) !== '' && $number($c->name) === $number($branch['label'] ?? ''));
+            $details = (array) config('schoolmanagement.website.campus_details.' . $number($branch['label'] ?? ''), []);
 
             return [
                 'id' => $match?->id,
@@ -108,6 +109,8 @@ class WebsiteService
                 // Keep codes such as "20-HC" and "A-Block" in their own order inside Urdu text.
                 'address' => preg_replace('/[A-Za-z0-9][A-Za-z0-9\-]*(?:\s+[A-Za-z0-9][A-Za-z0-9\-]*)*/u', "\u{2066}$0\u{2069}", (string) ($branch['address'] ?? $match?->address)),
                 'phone' => $branch['phone'] ?? $match?->phone,
+                'mobile' => $details['mobile'] ?? null,
+                'classes' => $details['classes'] ?? null,
                 'map' => 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(($branch['name'] ?? '') . ' ' . ($branch['address'] ?? '')),
             ];
         })->values();
@@ -136,7 +139,8 @@ class WebsiteService
             'زیرِ تعلیم طلباء' => Student::query()->where('enrollment_status', 'enrolled')->count(),
             'حفظ مکمل کرنے والے' => Student::query()->where('enrollment_status', 'completed')->count(),
             'اساتذہ کرام' => Teacher::query()->count(),
-            'جماعتیں' => SchoolClass::query()->count(),
+            // Classes as given in the prospectus; the class table may hold only one campus yet.
+            'حفظ کی جماعتیں' => (int) $this->campuses()->sum('classes') ?: SchoolClass::query()->count(),
             'کیمپس' => $this->campuses()->count(),
         ]);
     }

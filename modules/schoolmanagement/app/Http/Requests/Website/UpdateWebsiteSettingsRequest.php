@@ -31,6 +31,7 @@ class UpdateWebsiteSettingsRequest extends FormRequest
             'website_program_hifz' => ['nullable', 'string', 'max:2000'],
             'website_program_gardan' => ['nullable', 'string', 'max:2000'],
             'website_program_tarjuma' => ['nullable', 'string', 'max:2000'],
+            'website_program_hifz-matric' => ['nullable', 'string', 'max:2000'],
         ];
     }
 }

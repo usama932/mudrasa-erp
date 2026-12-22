@@ -112,6 +112,7 @@ class DepartmentController extends SchoolManagementController
 
     public function show(int $department): Renderable
     {
+        $this->ensureOwnCampus(Department::class, $department);
         $dept = Department::with(['campus', 'classes'])->findOrFail($department);
 
         abort_unless(auth()->user()->can('school_department.view'), 403);
@@ -127,6 +128,7 @@ class DepartmentController extends SchoolManagementController
 
     public function edit(int $department): Renderable
     {
+        $this->ensureOwnCampus(Department::class, $department);
         $dept = Department::findOrFail($department);
 
         abort_unless(auth()->user()->can('school_department.edit'), 403);
@@ -145,6 +147,7 @@ class DepartmentController extends SchoolManagementController
 
     public function update(UpdateDepartmentRequest $request, int $department): RedirectResponse
     {
+        $this->ensureOwnCampus(Department::class, $department);
         $this->departmentService->update($department, $request->validated());
 
         session()->flash('success', bi('Department updated successfully.'));
@@ -154,6 +157,7 @@ class DepartmentController extends SchoolManagementController
 
     public function destroy(Request $request, int $department): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Department::class, $department);
         abort_unless(auth()->user()->can('school_department.delete'), 403);
 
         $this->departmentService->delete($department);

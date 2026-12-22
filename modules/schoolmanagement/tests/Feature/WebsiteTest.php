@@ -53,6 +53,8 @@ test('every public page opens in urdu without logging in', function (string $rou
     'hifz' => ['website.program', ['program' => 'hifz']],
     'gardan' => ['website.program', ['program' => 'gardan']],
     'tarjuma' => ['website.program', ['program' => 'tarjuma']],
+    'hifz and matric' => ['website.program', ['program' => 'hifz-matric']],
+    'rules' => ['website.rules'],
     'campuses' => ['website.campuses'],
     'gallery' => ['website.gallery'],
     'news' => ['website.news'],
@@ -64,7 +66,8 @@ test('the home page shows the three programmes, the campus and live numbers', fu
     \Modules\SchoolManagement\Models\Student::factory()->count(2)->create(['enrollment_status' => 'enrolled']);
 
     $this->get(route('website.home'))->assertOk()
-        ->assertSee('حفظِ قرآن')->assertSee('گردان')->assertSee('ترجمۂ قرآن')
+        ->assertSee('حفظِ قرآن')->assertSee('گردان')->assertSee('ترجمۃ القرآن')->assertSee('6 سالہ حفظ و میٹرک پروگرام')
+        ->assertSee('قاری محمد امین صاحب')->assertSee('0302-5184494')->assertSee('شعبۂ حفظ کی 10 جماعتیں')
         ->assertSee('جامع مسجد عثمانیہ')->assertSee('051-4623544')
         ->assertSee('زیرِ تعلیم طلباء');
 });
@@ -197,4 +200,41 @@ test('the admin pages open for the website manager', function (string $route) {
 
 test('the site root is the website, not a redirect to the admin', function () {
     expect(\App\Support\Facades\Hook::applyFilters(\App\Enums\Hooks\AdminFilterHook::ADMIN_SITE_ONLY, true))->toBeFalse();
+});
+
+test('the prospectus content is on the right pages', function () {
+    $this->get(route('website.program', 'hifz'))->assertOk()
+        ->assertSee('نصاب برائے شعبۂ حفظ')->assertSee('2.5 سالہ')->assertSee('48 ماہ')->assertSee('قاعدہ و ناظرہ')
+        ->assertSee('"@type":"Course"', false)
+        ->assertSee('"@type":"BreadcrumbList"', false);
+    $this->get(route('website.program', 'hifz-matric'))->assertOk()
+        ->assertSee('مقاصد و اغراض')->assertSee('پروگرام کے فوائد')->assertSee('فیڈرل بورڈ');
+    $this->get(route('website.about'))->assertOk()
+        ->assertSee('إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ')->assertSee('1999ء')->assertSee('"foundingDate":"1999"', false);
+    $this->get(route('website.rules'))->assertOk()
+        ->assertSee('انٹری ٹیسٹ')->assertSee('عید الفطر')->assertSee('اسکائی بلیو');
+});
+
+test('a parent can apply for the six-year programme', function () {
+    $this->post(route('website.admission.store'), ($this->application)(['program' => 'hifz-matric']))->assertSessionHasNoErrors();
+
+    expect(AdmissionApplication::sole()->program)->toBe('hifz-matric');
+});
+
+test('after logging in, staff land on the admin dashboard, not the website', function () {
+    config(['settings.auth_redirect_after_login' => '/']);
+    $user = User::factory()->create(['password' => bcrypt('secret-pass-1')]);
+
+    $this->post(route('login'), ['email' => $user->email, 'password' => 'secret-pass-1'])->assertRedirect('/admin');
+
+    // A path that is not the website root is left as it is.
+    expect(\App\Support\Facades\Hook::applyFilters(\App\Enums\Hooks\AuthFilterHook::LOGIN_REDIRECT_PATH, '/admin/school/fees'))->toBe('/admin/school/fees');
+});
+
+test('the website offers the dashboard when logged in and the login page otherwise', function () {
+    $this->get(route('website.home'))->assertOk()
+        ->assertSee('href="' . route('login') . '"', false)->assertDontSee('ڈیش بورڈ');
+
+    $this->actingAs($this->admin)->get(route('website.home'))->assertOk()
+        ->assertSee('href="' . route('admin.dashboard') . '"', false)->assertSee('ڈیش بورڈ')->assertDontSee('عملہ لاگ اِن');
 });

@@ -63,6 +63,7 @@ class ExamController extends SchoolManagementController
 
     public function update(StoreExamRequest $request, int $exam): RedirectResponse
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         $model = Exam::findOrFail($exam);
         $data = $request->validated();
         $data['campus_id'] = SchoolClass::whereKey($data['class_id'])->value('campus_id');
@@ -75,6 +76,7 @@ class ExamController extends SchoolManagementController
 
     public function destroy(int $exam): RedirectResponse
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         abort_unless(auth()->user()->can('school_exam.manage'), 403);
 
         Exam::findOrFail($exam)->delete();
@@ -89,6 +91,7 @@ class ExamController extends SchoolManagementController
      */
     public function marks(int $exam): Renderable
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         abort_unless(auth()->user()->can('school_exam.marks'), 403);
 
         $model = Exam::with('schoolClass')->findOrFail($exam);
@@ -107,6 +110,7 @@ class ExamController extends SchoolManagementController
 
     public function saveMarks(SaveExamMarksRequest $request, int $exam): RedirectResponse
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         $model = Exam::findOrFail($exam);
         $saved = $this->resultService->saveMarks($model, $request->validated()['marks']);
 
@@ -120,6 +124,7 @@ class ExamController extends SchoolManagementController
      */
     public function results(Request $request, int $exam): Renderable|View
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         abort_unless(auth()->user()->can('school_exam.view'), 403);
 
         $model = Exam::with(['schoolClass', 'campus'])->findOrFail($exam);
@@ -141,6 +146,7 @@ class ExamController extends SchoolManagementController
      */
     public function card(Request $request, int $exam): View
     {
+        $this->ensureOwnCampus(Exam::class, $exam);
         abort_unless(auth()->user()->can('school_exam.view'), 403);
 
         $model = Exam::with(['schoolClass', 'campus'])->findOrFail($exam);

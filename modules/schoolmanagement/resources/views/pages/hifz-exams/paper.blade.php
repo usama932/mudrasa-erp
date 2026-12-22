@@ -148,6 +148,7 @@
                     {{ bi('Exam Sheet') }}
                 </a>
                 <a :href="sheetUrl('exam', true)" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Blank exam sheet') }}</a>
+                <a :href="sheetUrl('class')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Class Exam Sheet') }}</a>
                 <a :href="sheetUrl('entry')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Teacher Entry Sheet') }}</a>
                 <a :href="sheetUrl('seating')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Seating List') }}</a>
                 <a :href="sheetUrl('overview')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Category Overview') }}</a>

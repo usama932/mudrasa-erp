@@ -2,11 +2,16 @@
 
 @php
     $site = app(\Modules\SchoolManagement\Services\WebsiteService::class);
-    $about = $site->setting('website_about', config('settings.site_tagline'));
+    $about = config('schoolmanagement.website.about.intro');
     $headMessage = $site->setting('website_head_message');
 @endphp
 
-@section('description', 'حفظِ قرآن، گردان اور ترجمۂ قرآن — ' . $site->siteName() . '، واہ کینٹ۔ دو کیمپس، آن لائن داخلہ فارم۔')
+@section('title', 'حفظِ قرآن، ترجمہ اور 6 سالہ حفظ و میٹرک — واہ کینٹ')
+@section('description', $site->siteName() . ' واہ کینٹ: 1999ء سے حفظِ قرآن، گردان، ترجمۃ القرآن اور 6 سالہ حفظ و میٹرک پروگرام۔ دو کیمپس، 2 سے 4 سالہ حفظ نصاب، آن لائن داخلہ فارم۔')
+
+@push('head')
+    <link rel="preload" as="image" href="{{ $site->heroImage() }}">
+@endpush
 
 @section('content')
     <section class="hero" style="background-image: url('{{ $site->heroImage() }}')">
@@ -14,7 +19,7 @@
             <div class="hero-in">
                 <p class="hero-bismillah" lang="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
                 <h1>{{ $site->siteName() }}</h1>
-                <p>قرآنِ مجید کی تعلیم کا مرکز، جہاں بچے حفظ، گردان اور ترجمۂ قرآن کے ذریعے اللہ کی کتاب سے جڑتے ہیں۔</p>
+                <p>1999ء سے واہ کینٹ میں قرآنِ مجید کی خدمت: حفظ، گردان اور ترجمۃ القرآن کے ساتھ اب 6 سالہ حفظ و میٹرک پروگرام بھی۔</p>
                 <div class="hero-actions">
                     <a class="btn btn-gold" href="{{ route('website.admission') }}"><iconify-icon icon="lucide:file-pen-line" aria-hidden="true"></iconify-icon> آن لائن داخلہ</a>
                     <a class="btn btn-outline" href="{{ route('website.programs') }}">ہمارے شعبہ جات</a>
@@ -34,9 +39,9 @@
                 <span class="eyebrow">ہمارے شعبہ جات</span>
                 <h2 id="programs-title">قرآنِ مجید کی مکمل تعلیم</h2>
                 <span class="ornament" aria-hidden="true"></span>
-                <p>یاد کرنا، پختہ کرنا اور سمجھنا: تینوں مرحلے ایک ہی جگہ۔</p>
+                <p>یاد کرنا، پختہ کرنا، سمجھنا اور ساتھ میں عصری تعلیم: سب ایک ہی جگہ۔</p>
             </div>
-            <div class="grid grid-3">
+            <div class="grid grid-4">
                 @foreach ($programs as $program)
                     @include('schoolmanagement::website.partials.program-card', ['program' => $program])
                 @endforeach
@@ -44,22 +49,50 @@
         </div>
     </section>
 
+    @isset($programs['hifz-matric'])
+        @php $combo = $programs['hifz-matric']; @endphp
+        <section class="feature-band" aria-labelledby="combo-title">
+            <div class="wrap feature-in">
+                <div>
+                    <span class="badge-new">نیا پروگرام</span>
+                    <h2 id="combo-title">{{ $combo['title'] }}</h2>
+                    <p>{{ $combo['summary'] }}</p>
+                    <ul class="ticks ticks-light">
+                        @foreach ($combo['points'] as $point)
+                            <li>{{ $point }}</li>
+                        @endforeach
+                    </ul>
+                    <div class="hero-actions">
+                        <a class="btn btn-gold" href="{{ route('website.program', 'hifz-matric') }}">مقاصد اور فوائد</a>
+                        <a class="btn btn-outline" href="{{ route('website.admission', ['program' => 'hifz-matric']) }}">داخلہ فارم</a>
+                    </div>
+                </div>
+                <div class="feature-years" aria-hidden="true"><strong>6</strong><span>سال</span><em>حفظ + میٹرک</em></div>
+            </div>
+        </section>
+    @endisset
+
     <section class="section alt" aria-labelledby="about-title">
         <div class="wrap about-block">
             <div>
                 <span class="eyebrow">تعارف</span>
                 <h2 id="about-title">{{ $site->siteName() }}</h2>
-                <p>{{ $about ?: 'مدرسے کا مقصد بچوں کو قرآنِ مجید درست تلفظ کے ساتھ حفظ کروانا، حفظ کو گردان کے ذریعے پختہ کرنا اور ترجمۂ قرآن کے ذریعے اس کا مفہوم سمجھانا ہے۔' }}</p>
+                <p style="color: var(--gold-dark)">بانی: {{ config('schoolmanagement.website.founder') }} — {{ config('schoolmanagement.website.founded') }}ء</p>
+                <p>{{ $about }}</p>
+                <figure class="ayah ayah-sm">
+                    <blockquote lang="ar">{{ config('schoolmanagement.website.about.ayah') }}</blockquote>
+                    <figcaption>{{ config('schoolmanagement.website.about.ayah_translation') }}</figcaption>
+                </figure>
                 @if ($headMessage)
                     <blockquote class="quote">
                         <p>{{ \Illuminate\Support\Str::limit($headMessage, 260) }}</p>
-                        <footer>{{ $site->setting('website_head_name') }}@if ($site->setting('website_head_title')) — {{ $site->setting('website_head_title') }}@endif</footer>
+                        <footer>{{ $site->setting('website_head_name', config('schoolmanagement.website.founder')) }}@if ($site->setting('website_head_title')) — {{ $site->setting('website_head_title') }}@endif</footer>
                     </blockquote>
                 @endif
                 <a class="btn btn-outline-dark" href="{{ route('website.about') }}">مزید جانیے</a>
             </div>
             <figure class="about-photo" style="margin: 0">
-                <img src="{{ asset(config('schoolmanagement.hifz_exam.photo', 'images/hifz-exam/madrasa.jpg')) }}" alt="{{ $site->siteName() }} کی عمارت" loading="lazy">
+                <img src="{{ asset(config('schoolmanagement.hifz_exam.photo', 'images/hifz-exam/madrasa.jpg')) }}" alt="{{ $site->siteName() }} واہ کینٹ کی عمارت" loading="lazy" width="800" height="600">
                 <figcaption>واہ کینٹ</figcaption>
             </figure>
         </div>

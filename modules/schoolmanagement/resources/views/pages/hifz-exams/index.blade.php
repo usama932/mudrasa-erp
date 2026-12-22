@@ -86,6 +86,12 @@
                                                 {{ bi('Enter Marks') }}
                                             </a>
                                         @endcan
+                                        @if (auth()->user()->can('school_exam.marks') || auth()->user()->can('school_exam.manage'))
+                                            <a href="{{ route('school.hifz-exams.sheets', [$exam->id, 'class']) }}" target="_blank" rel="noopener" class="btn btn-default btn-xs" title="{{ bi('Class Exam Sheet') }}">
+                                                <iconify-icon icon="lucide:printer" width="14" aria-hidden="true"></iconify-icon>
+                                                {{ bi('Class Exam Sheet') }}
+                                            </a>
+                                        @endif
                                         @can('school_exam.view')
                                             <a href="{{ route('school.hifz-exams.results', $exam->id) }}" class="btn btn-default btn-xs">
                                                 <iconify-icon icon="lucide:trophy" width="14" aria-hidden="true"></iconify-icon>

@@ -124,6 +124,7 @@ class TeacherController extends SchoolManagementController
 
     public function show(int $teacher): Renderable
     {
+        $this->ensureOwnCampus(Teacher::class, $teacher);
         $teacherModel = Teacher::with(['campus', 'user'])->findOrFail($teacher);
 
         abort_unless(auth()->user()->can('school_teacher.view'), 403);
@@ -139,6 +140,7 @@ class TeacherController extends SchoolManagementController
 
     public function edit(int $teacher): Renderable
     {
+        $this->ensureOwnCampus(Teacher::class, $teacher);
         $teacherModel = Teacher::with('user')->findOrFail($teacher);
 
         abort_unless(auth()->user()->can('school_teacher.edit'), 403);
@@ -157,6 +159,7 @@ class TeacherController extends SchoolManagementController
 
     public function update(UpdateTeacherRequest $request, int $teacher): RedirectResponse
     {
+        $this->ensureOwnCampus(Teacher::class, $teacher);
         $this->teacherService->updateWithUser($teacher, $request->validated());
 
         session()->flash('success', bi('Teacher updated successfully.'));
@@ -166,6 +169,7 @@ class TeacherController extends SchoolManagementController
 
     public function destroy(Request $request, int $teacher): RedirectResponse|JsonResponse
     {
+        $this->ensureOwnCampus(Teacher::class, $teacher);
         abort_unless(auth()->user()->can('school_teacher.delete'), 403);
 
         $this->teacherService->delete($teacher);

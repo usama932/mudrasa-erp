@@ -5,9 +5,12 @@ declare(strict_types=1);
 namespace Modules\SchoolManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Modules\SchoolManagement\Http\Requests\Concerns\UsesOwnCampus;
 
 class StoreTeacherRequest extends FormRequest
 {
+    use UsesOwnCampus;
+
     public function authorize(): bool
     {
         return $this->user()->can('school_teacher.create');
