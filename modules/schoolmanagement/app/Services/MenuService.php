@@ -138,14 +138,6 @@ class MenuService
                 'permissions' => ['school_campus.view'],
             ]),
             (new AdminMenuItem())->setAttributes([
-                'label' => bi('Campuses'),
-                'icon' => 'lucide:building-2',
-                'route' => route('school.campuses.index'),
-                'active' => Route::is('school.campuses.*'),
-                'priority' => 10,
-                'permissions' => ['school_campus.view'],
-            ]),
-            (new AdminMenuItem())->setAttributes([
                 'label' => bi('Departments'),
                 'icon' => 'lucide:layers',
                 'route' => route('school.departments.index'),
@@ -226,6 +218,19 @@ class MenuService
                 'permissions' => ['school_manager.view'],
             ]),
         ];
+
+        // Campuses are managed by the admin only; campus staff do not get the menu item or home tile.
+        $user = auth()->user();
+        if ($user && SchoolScopeService::isSuperAdmin($user)) {
+            $children[] = (new AdminMenuItem())->setAttributes([
+                'label' => bi('Campuses'),
+                'icon' => 'lucide:building-2',
+                'route' => route('school.campuses.index'),
+                'active' => Route::is('school.campuses.*'),
+                'priority' => 10,
+                'permissions' => ['school_campus.view'],
+            ]);
+        }
 
         return (new AdminMenuItem())->setAttributes([
             'label' => bi('School Management'),

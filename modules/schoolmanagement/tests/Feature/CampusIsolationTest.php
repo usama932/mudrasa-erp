@@ -120,3 +120,12 @@ test('the campus field is a choice for the admin only', function () {
     $this->actingAs($this->admin)->get(route('school.departments.create'))->assertOk()
         ->assertSee('id="campus_id"', false)->assertSee('Other Campus');
 });
+
+test('the campus menu item and home tile are for the admin only', function () {
+    $campuses = 'href="' . route('school.campuses.index') . '"';
+
+    foreach ([route('school.students.index'), route('admin.home')] as $page) {
+        $this->actingAs($this->staff)->get($page)->assertOk()->assertDontSee($campuses, false);
+        $this->actingAs($this->admin)->get($page)->assertOk()->assertSee($campuses, false);
+    }
+});
