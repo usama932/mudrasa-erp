@@ -1,6 +1,8 @@
 @extends('schoolmanagement::layouts.print-page')
 
 @section('title', bi('Result Card') . ' — ' . $exam->name)
+{{-- Same margin on every side, so front and back still line up when printed on both sides. --}}
+@section('page_margin', '5mm')
 
 @section('toolbar_note')
     <div>{{ bi('Print on both sides, flip on the short edge, and turn on background graphics.') }}</div>
@@ -46,7 +48,10 @@
     .remarks { font-size: 9px; color: var(--muted); }
     .remarks div { border-bottom: 1px dashed #6b7280; height: 4mm; }
     .sign { display: flex; justify-content: space-around; font-size: 9px; font-weight: 600; color: var(--dark-gold); margin-top: 1mm; }
-    @media print { .sheet { margin: 0; } }
+    @media print {
+        .sheet { margin: 0; width: 100%; height: 199mm; }
+        .sheet:last-child { break-after: auto; }
+    }
 </style>
 @endsection
 

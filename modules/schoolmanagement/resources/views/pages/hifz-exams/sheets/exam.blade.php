@@ -1,6 +1,8 @@
 @extends('schoolmanagement::layouts.print-page')
 
 @section('title', bi('Exam Sheet') . ' — ' . $exam->name)
+{{-- A small margin keeps the borders inside what any printer can print, so it prints at 100%. --}}
+@section('page_margin', '5mm')
 
 @section('toolbar_note')
     @if ($withoutParas && ! $blank)
@@ -39,7 +41,10 @@
     .intro th { background: #f0f0f0; text-align: start; }
     .intro td { font-weight: 700; min-width: 50mm; }
     .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-    @media print { .page { margin: 0; } }
+    @media print {
+        .page { margin: 0; width: 100%; height: 199mm; padding: 2mm 3mm; }
+        .page:last-child { break-after: auto; }
+    }
 </style>
 @endsection
 
