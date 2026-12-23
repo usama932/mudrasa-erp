@@ -3,7 +3,8 @@
 
     @push('scripts')
     <script>
-    window.hifzExamSetup = (structure) => ({
+    window.hifzExamSetup = (structure, students) => ({
+        students,
         categories: [],
         subjects: [],
         // Only one subject (zabt) is split into questions; every other subject has one direct mark.
@@ -26,6 +27,28 @@
             // The options of the select are drawn first, then its value is set.
             this.$nextTick(() => { this.questionKey = split?.key ?? ''; });
             this.$nextTick(() => { this.dirty = false; });
+        },
+        // Same rule as HifzExamSetupService::categoryFor(): the smallest range that covers the paras.
+        categoryOf(paras) {
+            if (paras === null || paras <= 0) return null;
+            const fits = this.categories.filter(c => Math.max(paras, 1) >= Number(c.from) && paras <= Number(c.to));
+            fits.sort((a, b) => Number(a.to) - Number(b.to) || Number(b.from) - Number(a.from));
+            return fits[0]?.key ?? null;
+        },
+        get counts() {
+            const counts = { none: 0, noParas: 0, byCategory: {} };
+            for (const s of this.students) {
+                const key = this.categoryOf(s.paras);
+                if (! key) { counts.none++; if (s.paras === null || s.paras <= 0) counts.noParas++; continue; }
+                const c = counts.byCategory[key] ??= { total: 0, campuses: {} };
+                c.total++;
+                if (s.campus) c.campuses[s.campus] = (c.campuses[s.campus] ?? 0) + 1;
+            }
+            return counts;
+        },
+        campusSplit(key) {
+            const campuses = this.counts.byCategory[key]?.campuses ?? {};
+            return Object.keys(campuses).length > 1 ? Object.entries(campuses).map(([name, n]) => name + ': ' + n).join(' · ') : '';
         },
         get questionSubject() { return this.subjects.find(s => s.key === this.questionKey); },
         get total() { return this.subjects.reduce((sum, s) => sum + (Number(s.total) || 0), 0); },
@@ -83,7 +106,7 @@
     </script>
     @endpush
 
-    <div class="flex flex-col gap-4" x-data="hifzExamSetup({{ \Illuminate\Support\Js::from($structure) }})" @input="dirty = true">
+    <div class="flex flex-col gap-4" x-data="hifzExamSetup({{ \Illuminate\Support\Js::from($structure) }}, {{ \Illuminate\Support\Js::from($students) }})" @input="dirty = true">
         <x-card>
             <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -96,15 +119,28 @@
                 </button>
             </div>
 
+            <p class="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-600 dark:text-gray-300" aria-live="polite">
+                <span>{{ bi('Enrolled students') }}: <strong class="tabular-nums" x-text="students.length"></strong></span>
+                <span x-show="counts.none" class="text-amber-700 dark:text-amber-400">{{ bi('In no category') }}: <strong class="tabular-nums" x-text="counts.none"></strong>
+                    <template x-if="counts.noParas"><span>({{ bi('Paras not written') }}: <span class="tabular-nums" x-text="counts.noParas"></span>)</span></template>
+                </span>
+            </p>
+
             <div class="flex flex-wrap gap-3">
                 <template x-for="(category, index) in categories" :key="category.key">
-                    <div class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800">
-                        <input type="number" min="1" max="30" class="form-control w-20 text-center" x-model.number="category.from" aria-label="{{ bi('From Para') }}">
-                        <span class="text-sm text-gray-500 dark:text-gray-400">{{ bi('to') }}</span>
-                        <input type="number" min="1" max="30" class="form-control w-20 text-center" x-model.number="category.to" aria-label="{{ bi('To Para') }}">
-                        <button type="button" class="btn btn-default btn-xs" @click="removeCategory(index)" aria-label="{{ bi('Delete') }}">
-                            <iconify-icon icon="lucide:trash-2" width="14" aria-hidden="true"></iconify-icon>
-                        </button>
+                    <div class="flex flex-col gap-1 rounded-lg border border-gray-200 bg-gray-50 p-2 dark:border-gray-700 dark:bg-gray-800">
+                        <div class="flex items-center gap-2">
+                            <input type="number" min="1" max="30" class="form-control w-20 text-center" x-model.number="category.from" aria-label="{{ bi('From Para') }}">
+                            <span class="text-sm text-gray-500 dark:text-gray-400">{{ bi('to') }}</span>
+                            <input type="number" min="1" max="30" class="form-control w-20 text-center" x-model.number="category.to" aria-label="{{ bi('To Para') }}">
+                            <button type="button" class="btn btn-default btn-xs" @click="removeCategory(index)" aria-label="{{ bi('Delete') }}">
+                                <iconify-icon icon="lucide:trash-2" width="14" aria-hidden="true"></iconify-icon>
+                            </button>
+                        </div>
+                        <p class="text-xs" aria-live="polite">
+                            <span class="badge badge-info"><span class="tabular-nums me-1" x-text="counts.byCategory[category.key]?.total ?? 0"></span>{{ bi('Students') }}</span>
+                            <span class="text-gray-500 dark:text-gray-400" x-show="campusSplit(category.key)" x-text="campusSplit(category.key)"></span>
+                        </p>
                     </div>
                 </template>
             </div>

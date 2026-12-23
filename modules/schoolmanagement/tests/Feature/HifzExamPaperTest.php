@@ -147,3 +147,15 @@ test('an empty sheet says why: the exam belongs to a campus without students', f
     $this->actingAs($this->admin)->get(route('school.hifz-exams.sheets', [$exam->id, 'class']))->assertOk()
         ->assertSee('Empty Campus')->assertSee('All Campuses');
 });
+
+test('the setup screen gets the paras of enrolled students to count each category', function () {
+    Student::factory()->create(['para_quantity' => 10, 'enrollment_status' => 'enrolled']);
+    Student::factory()->create(['para_quantity' => null, 'enrollment_status' => 'enrolled']);
+    Student::factory()->create(['para_quantity' => 25, 'enrollment_status' => 'left_self']);
+
+    $html = $this->actingAs($this->admin)->get(route('school.hifz-exams.setup'))->assertOk()->getContent();
+
+    expect($html)->toContain('hifzExamSetup(')
+        ->and(substr_count($html, '\u0022paras\u0022:'))->toBe(2)   // left students are not counted
+        ->and($html)->toContain('\u0022paras\u0022:10');
+});

@@ -7,6 +7,7 @@ namespace Modules\SchoolManagement\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Modules\SchoolManagement\Http\Requests\SaveHifzExamSetupRequest;
+use Modules\SchoolManagement\Models\Student;
 use Modules\SchoolManagement\Services\HifzExamSetupService;
 
 /**
@@ -28,6 +29,17 @@ class HifzExamSetupController extends SchoolManagementController
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.hifz-exams.setup', [
             'structure' => $this->setup->current(),
+            // Paras of every enrolled student (of the own campus for campus staff), to count each category live.
+            'students' => Student::query()
+                ->forUser(auth()->user())
+                ->where('enrollment_status', 'enrolled')
+                ->with('campus:id,name')
+                ->get(['id', 'campus_id', 'para_quantity'])
+                ->map(fn (Student $s) => [
+                    'paras' => $s->para_quantity === null ? null : (float) $s->para_quantity,
+                    'campus' => $s->campus?->name,
+                ])
+                ->values(),
         ]);
     }
 
