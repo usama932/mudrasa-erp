@@ -159,3 +159,17 @@ test('the setup screen gets the paras of enrolled students to count each categor
         ->and(substr_count($html, '\u0022paras\u0022:'))->toBe(2)   // left students are not counted
         ->and($html)->toContain('\u0022paras\u0022:10');
 });
+
+test('the examiner sheet does not show which class a student is in', function () {
+    $class = \Modules\SchoolManagement\Models\SchoolClass::factory()->create(['name' => 'Secret Class Name']);
+    Student::factory()->create(['student_name' => 'Hamza', 'class_id' => $class->id, 'campus_id' => $class->campus_id, 'para_quantity' => 10, 'enrollment_status' => 'enrolled']);
+
+    $this->actingAs($this->admin);
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'exam']))->assertOk()
+        ->assertSee('Hamza')->assertDontSee('Secret Class Name')->assertDontSee('<th>' . bi('Class') . '</th>', false);
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'exam', 'blank' => 1]))->assertOk()
+        ->assertDontSee('<th>' . bi('Class') . '</th>', false);
+
+    // The class teacher's sheets keep the class.
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'class']))->assertOk()->assertSee('Secret Class Name');
+});

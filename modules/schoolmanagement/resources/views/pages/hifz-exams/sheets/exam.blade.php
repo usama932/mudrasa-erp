@@ -87,6 +87,7 @@
                     {{ bi('Exam Sheet') }} — {{ $exam->name }}
                     <span class="tag">{{ bi('Category') }}: {{ bi('Para') }} <span class="ltr">{{ $paper['category'] }}</span></span>
                 </div>
+                {{-- No class on this sheet: the examiner should not know which class a student is in. --}}
                 <div class="blocks" style="--per-page: {{ $perPage }}">
                     @foreach ($page as $index => $student)
                         <article class="block">
@@ -94,12 +95,11 @@
                                 <tr>
                                     <th>{{ $index + 1 }}۔ {{ bi('Name') }}</th><td class="hl">{{ $student['name'] ?? '' }}</td>
                                     <th>{{ bi('Father Name') }}</th><td class="hl">{{ $student['father'] ?? '' }}</td>
-                                    <th>{{ bi('Class') }}</th><td>{{ $student['class'] ?? '__________' }}</td>
                                     <th>{{ bi('Admission No.') }}</th><td><span class="ltr">{{ $student['admission_no'] ?? '________' }}</span></td>
                                     <th>{{ bi('Paras') }}</th><td>{{ $student['paras'] ?? '______' }}</td>
                                 </tr>
                                 @if (! empty($student['para_detail']))
-                                    <tr><th>{{ bi('Para Detail') }}</th><td colspan="9"><strong>{{ $student['para_detail'] }}</strong></td></tr>
+                                    <tr><th>{{ bi('Para Detail') }}</th><td colspan="7"><strong>{{ $student['para_detail'] }}</strong></td></tr>
                                 @endif
                             </table>
                             <table class="marks">
