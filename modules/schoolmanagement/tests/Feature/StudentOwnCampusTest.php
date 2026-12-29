@@ -75,7 +75,9 @@ test('a campus manager cannot open or change a student of the other campus', fun
 
 test('the admin still chooses the campus', function () {
     $this->actingAs($this->admin)->post(route('school.students.store'), ($this->form)())->assertSessionHasErrors('campus_id');
-    $this->actingAs($this->admin)->post(route('school.students.store'), ($this->form)(['campus_id' => $this->other->id]))->assertSessionHasNoErrors();
+    $otherClass = SchoolClass::factory()->create(['campus_id' => $this->other->id]);
+    $this->actingAs($this->admin)->post(route('school.students.store'), ($this->form)(['campus_id' => $this->other->id]))->assertSessionHasErrors('class_id');
+    $this->actingAs($this->admin)->post(route('school.students.store'), ($this->form)(['campus_id' => $this->other->id, 'class_id' => $otherClass->id]))->assertSessionHasNoErrors();
 
     expect(Student::sole()->campus_id)->toBe($this->other->id);
 });

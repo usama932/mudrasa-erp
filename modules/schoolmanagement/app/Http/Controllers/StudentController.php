@@ -14,6 +14,8 @@ use Modules\SchoolManagement\Http\Requests\StoreStudentRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateParaQuantityRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateStudentRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateStudentStatusRequest;
+use Modules\SchoolManagement\Models\Department;
+use Modules\SchoolManagement\Models\SchoolClass;
 use Modules\SchoolManagement\Models\Section;
 use Modules\SchoolManagement\Models\Student;
 use Modules\SchoolManagement\Services\CampusService;
@@ -151,9 +153,7 @@ class StudentController extends SchoolManagementController
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.create', [
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
-            'departments' => $this->departmentService->getDepartmentsDropdown($campusId, $this->ownDepartmentId()),
-            'classes' => $classes = $this->classService->getClassesDropdown($campusId, $this->ownDepartmentId()),
-            'sections' => $this->sectionsOfClasses(array_keys($classes)),
+            ...$this->placementLists($campusId),
         ]);
     }
 
@@ -213,9 +213,7 @@ class StudentController extends SchoolManagementController
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.edit', [
             'student' => $studentModel,
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
-            'departments' => $this->departmentService->getDepartmentsDropdown($studentModel->campus_id, $this->ownDepartmentId()),
-            'classes' => $classes = $this->classService->getClassesDropdown($studentModel->campus_id, $this->ownDepartmentId()),
-            'sections' => $this->sectionsOfClasses(array_keys($classes)),
+            ...$this->placementLists($campusId),
         ]);
     }
 
@@ -310,6 +308,26 @@ class StudentController extends SchoolManagementController
         session()->flash('success', bi('Student deleted successfully.'));
 
         return redirect()->route('school.students.index');
+    }
+
+    /**
+     * Departments, classes and sections the form may offer, with what each belongs to,
+     * so that each dropdown only lists the choices of the one before it.
+     *
+     * @return array<string, array<mixed>>
+     */
+    private function placementLists(?int $campusId): array
+    {
+        $departments = $this->departmentService->getDepartmentsDropdown($campusId, $this->ownDepartmentId());
+        $classes = $this->classService->getClassesDropdown($campusId, $this->ownDepartmentId());
+
+        return [
+            'departments' => $departments,
+            'departmentCampus' => Department::whereIn('id', array_keys($departments))->pluck('campus_id', 'id')->all(),
+            'classes' => $classes,
+            'classPlacement' => SchoolClass::whereIn('id', array_keys($classes))->get(['id', 'campus_id', 'department_id'])->keyBy('id')->all(),
+            'sections' => $this->sectionsOfClasses(array_keys($classes)),
+        ];
     }
 
     /**

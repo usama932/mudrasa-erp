@@ -34,8 +34,8 @@ beforeEach(function () {
 
     $this->form = fn (array $extra = []) => array_merge([
         'student_name' => 'Ali',
-        'campus_id' => Campus::factory()->create()->id,
-        'class_id' => ($class = SchoolClass::factory()->create())->id,
+        'campus_id' => ($campus = Campus::factory()->create())->id,
+        'class_id' => ($class = SchoolClass::factory()->create(['campus_id' => $campus->id]))->id,
         'section_id' => Section::factory()->create(['class_id' => $class->id])->id,
         'admission_no' => '26999',
         'admission_date' => '2026-10-01',

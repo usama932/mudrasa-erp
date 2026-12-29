@@ -169,3 +169,17 @@ test('a school clerk without a department sees no students', function () {
     $this->actingAs($this->clerk)->getJson(route('school.students.data'))
         ->assertOk()->assertDontSee('School Pupil')->assertDontSee('Hifz Talib');
 });
+
+test('the class sets the department when the admin saves a student', function () {
+    $this->actingAs($this->admin)->post(route('school.students.store'), [
+        'student_name' => 'Mixed', 'campus_id' => $this->campus->id, 'department_id' => $this->hifz->id, 'class_id' => $this->schoolClass->id,
+        'admission_no' => '27201', 'admission_date' => now()->toDateString(), 'monthly_fee' => 800,
+        'enrollment_status' => 'enrolled', 'residential_status' => 'non_resident', 'food_at_madrasa' => 0,
+        'student_image' => UploadedFile::fake()->create('p.jpg', 10, 'image/jpeg'),
+    ])->assertSessionHasNoErrors();
+
+    expect(Student::where('admission_no', '27201')->sole()->department_id)->toBe($this->school->id);
+
+    $this->actingAs($this->admin)->get(route('school.students.create'))->assertOk()
+        ->assertSee('data-campus="'.$this->campus->id.'" data-department="'.$this->school->id.'"', false);
+});

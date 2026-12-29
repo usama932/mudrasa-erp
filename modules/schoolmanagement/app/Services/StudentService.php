@@ -8,6 +8,7 @@ use App\Services\BaseService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Modules\SchoolManagement\Models\SchoolClass;
 use Modules\SchoolManagement\Models\Student;
 
 class StudentService extends BaseService
@@ -142,6 +143,14 @@ class StudentService extends BaseService
         foreach ($fields as $field) {
             if (array_key_exists($field, $data)) {
                 $mapped[$field] = $data[$field] === '' ? null : $data[$field];
+            }
+        }
+
+        // The class decides the department, so the two never disagree.
+        if (! empty($mapped['class_id'])) {
+            $departmentId = SchoolClass::whereKey($mapped['class_id'])->value('department_id');
+            if ($departmentId) {
+                $mapped['department_id'] = $departmentId;
             }
         }
 

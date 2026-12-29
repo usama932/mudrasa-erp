@@ -105,22 +105,28 @@
                     <p class="flex h-10 items-center font-semibold text-gray-900 dark:text-white">{{ ($departments ?? [])[$ownDepartmentId] ?? '—' }}</p>
                     <input type="hidden" name="department_id" value="{{ $ownDepartmentId }}">
                 @else
-                    <x-inputs.select
-                        name="department_id"
-                        :label="bi('Department')"
-                        :options="['' => bi('-- Select Department --')] + ($departments ?? [])"
-                        :value="old('department_id', $student?->department_id)"
-                    />
+                    {{-- Lists only the departments of the chosen campus (script below). --}}
+                    @php $departmentValue = (string) old('department_id', $student?->department_id); @endphp
+                    <label class="form-label" for="department_id">{{ bi('Department') }}</label>
+                    <select name="department_id" id="department_id" class="form-control">
+                        <option value="">{{ bi('-- Select Department --') }}</option>
+                        @foreach ($departments ?? [] as $id => $name)
+                            <option value="{{ $id }}" data-campus="{{ $departmentCampus[$id] ?? '' }}" @selected($departmentValue === (string) $id)>{{ $name }}</option>
+                        @endforeach
+                    </select>
                 @endif
             </div>
             <div>
-                <x-inputs.select
-                    name="class_id"
-                    :label="bi('Class')"
-                    :options="['' => bi('-- Select Class --')] + ($classes ?? [])"
-                    :value="old('class_id', $student?->class_id)"
-                    required
-                />
+                {{-- Lists only the classes of the chosen campus and department (script below). --}}
+                @php $classValue = (string) old('class_id', $student?->class_id); @endphp
+                <label class="form-label" for="class_id">{{ bi('Class') }} <span class="text-red-500">*</span></label>
+                <select name="class_id" id="class_id" class="form-control" required>
+                    <option value="">{{ bi('-- Select Class --') }}</option>
+                    @foreach ($classes ?? [] as $id => $name)
+                        <option value="{{ $id }}" data-campus="{{ ($classPlacement[$id] ?? null)?->campus_id }}" data-department="{{ ($classPlacement[$id] ?? null)?->department_id }}" @selected($classValue === (string) $id)>{{ $name }}</option>
+                    @endforeach
+                </select>
+                @error('class_id')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
             </div>
             {{-- Shown only when the chosen class has sections (the school classes). --}}
             <div id="section-field" style="display:none">
@@ -508,31 +514,75 @@ window.schoolStudentForm = function () {
         });
     }
 
-    // Section: only the sections of the chosen class; hidden when the class has none.
+    // Dependent dropdowns: campus -> department -> class -> section.
+    // (Campus staff have the campus, and the school clerk the department, as hidden fields.)
+    var form         = document.getElementById('class_id') ? document.getElementById('class_id').form : null;
+    var campusField  = form ? form.querySelector('[name="campus_id"]') : null;
+    var deptField    = form ? form.querySelector('[name="department_id"]') : null;
     var classSel     = document.getElementById('class_id');
     var sectionSel   = document.getElementById('section_id');
     var sectionField = document.getElementById('section-field');
 
-    function filterSections() {
-        if (!classSel || !sectionSel) return;
+    // Shows the options whose data matches; clears a choice that no longer fits. Returns how many fit.
+    function keepOptions(select, fits) {
         var shown = 0;
-        Array.prototype.forEach.call(sectionSel.options, function (opt) {
+        Array.prototype.forEach.call(select.options, function (opt) {
             if (!opt.value) return;
-            var match = opt.dataset.class === classSel.value;
+            var match = fits(opt);
             opt.hidden = !match;
             opt.disabled = !match;
             if (match) shown++;
-            if (!match && opt.selected) sectionSel.value = '';
+            if (!match && opt.selected) select.value = '';
         });
+        return shown;
+    }
+
+    function filterSections() {
+        if (!classSel || !sectionSel) return;
+        var shown = keepOptions(sectionSel, function (opt) { return opt.dataset.class === classSel.value; });
         sectionField.style.display = shown ? '' : 'none';
     }
 
-    if (classSel) classSel.addEventListener('change', filterSections);
+    function filterClasses() {
+        if (!classSel) return;
+        var campus = campusField ? campusField.value : '';
+        var dept   = deptField ? deptField.value : '';
+        keepOptions(classSel, function (opt) {
+            return (!campus || opt.dataset.campus === campus) && (!dept || opt.dataset.department === dept);
+        });
+        filterSections();
+    }
+
+    function filterDepartments() {
+        if (deptField && deptField.tagName === 'SELECT') {
+            var campus = campusField ? campusField.value : '';
+            keepOptions(deptField, function (opt) { return !campus || opt.dataset.campus === campus; });
+        }
+        filterClasses();
+    }
+
+    // A class chosen before its department fills the department in.
+    function classChosen() {
+        var opt = classSel.options[classSel.selectedIndex];
+        if (deptField && deptField.tagName === 'SELECT' && opt && opt.value && opt.dataset.department && !deptField.value) {
+            deptField.value = opt.dataset.department;
+        }
+        filterClasses();
+    }
+
+    if (campusField && campusField.tagName === 'SELECT') campusField.addEventListener('change', filterDepartments);
+    if (deptField && deptField.tagName === 'SELECT') deptField.addEventListener('change', filterClasses);
+    if (classSel) classSel.addEventListener('change', classChosen);
 
     // init on page load
     toggleFood();
     toggleEnrollmentFields();
-    filterSections();
+    // An older record may have a department that differs from its class: the class wins.
+    var savedClass = classSel ? classSel.options[classSel.selectedIndex] : null;
+    if (savedClass && savedClass.value && savedClass.dataset.department && deptField && deptField.tagName === 'SELECT') {
+        deptField.value = savedClass.dataset.department;
+    }
+    filterDepartments();
 };
 </script>
 @endpush
