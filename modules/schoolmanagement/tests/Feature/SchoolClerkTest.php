@@ -151,3 +151,21 @@ test('a school student gets a section of the chosen class', function () {
 
     expect(Student::where('admission_no', '27102')->sole()->section_id)->toBe($sectionA->id);
 });
+
+test('the class decides whether a student is a school student', function () {
+    // Older records: the student's own department field is empty or wrong.
+    $this->pupil->update(['department_id' => null]);
+    $this->hafiz->update(['department_id' => $this->school->id]);
+
+    $this->actingAs($this->clerk)->getJson(route('school.students.data'))
+        ->assertOk()->assertSee('School Pupil')->assertDontSee('Hifz Talib');
+    $this->actingAs($this->clerk)->getJson(route('school.fees.search-student', ['q' => 'Talib']))->assertOk()->assertDontSee('Hifz Talib');
+    $this->actingAs($this->clerk)->get(route('school.students.show', $this->hafiz->id))->assertNotFound();
+});
+
+test('a school clerk without a department sees no students', function () {
+    CampusUser::where('user_id', $this->clerk->id)->update(['department_id' => null]);
+
+    $this->actingAs($this->clerk)->getJson(route('school.students.data'))
+        ->assertOk()->assertDontSee('School Pupil')->assertDontSee('Hifz Talib');
+});

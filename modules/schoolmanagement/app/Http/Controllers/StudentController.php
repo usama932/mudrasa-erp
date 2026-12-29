@@ -65,9 +65,9 @@ class StudentController extends SchoolManagementController
         }
 
         if ($this->ownDepartmentId() !== null) {
-            $query->where('department_id', $this->ownDepartmentId());
+            $query->ofDepartment($this->ownDepartmentId());
         } elseif ($request->filled('department')) {
-            $query->where('department_id', $request->integer('department'));
+            $query->ofDepartment($request->integer('department'));
         }
 
         if ($request->filled('class')) {

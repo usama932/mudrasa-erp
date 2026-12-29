@@ -38,7 +38,7 @@ class FeeController extends SchoolManagementController
         $receipts = FeeReceipt::query()
             ->with(['student.schoolClass', 'lines:id,receipt_id,fee_month', 'collectedBy'])
             ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
-            ->when($this->ownDepartmentId(), fn ($q, $departmentId) => $q->whereHas('student', fn ($s) => $s->where('department_id', $departmentId)))
+            ->when($this->ownDepartmentId() !== null, fn ($q) => $q->whereHas('student', fn ($s) => $s->ofDepartment($this->ownDepartmentId())))
             ->when(! $campusId && $request->filled('campus'), fn ($q) => $q->where('campus_id', $request->integer('campus')))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
@@ -118,7 +118,7 @@ class FeeController extends SchoolManagementController
     {
         abort_unless(auth()->user()->can('school_fee.view') || auth()->user()->can('school_fee.collect'), 403);
         $this->authorizeCampus($receipt->campus_id);
-        abort_unless($this->ownDepartmentId() === null || $receipt->student()->where('department_id', $this->ownDepartmentId())->exists(), 404);
+        abort_unless($this->ownDepartmentId() === null || $receipt->student()->ofDepartment($this->ownDepartmentId())->exists(), 404);
 
         $receipt->load(['student.schoolClass', 'student.section', 'campus', 'lines', 'collectedBy', 'cancelledBy']);
 

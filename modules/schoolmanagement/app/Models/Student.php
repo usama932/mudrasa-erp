@@ -154,7 +154,18 @@ class Student extends Model
 
         return $query
             ->when($campusId !== null, fn ($q) => $q->where('campus_id', $campusId))
-            ->when($departmentId !== null, fn ($q) => $q->where('department_id', $departmentId));
+            ->when($departmentId !== null, fn ($q) => $q->ofDepartment($departmentId));
+    }
+
+    /**
+     * Students of a department. The class decides (a student's own department
+     * field is not always filled in); a student without a class goes by that field.
+     */
+    public function scopeOfDepartment($query, int $departmentId)
+    {
+        return $query->where(fn ($q) => $q
+            ->whereHas('schoolClass', fn ($c) => $c->where('department_id', $departmentId))
+            ->orWhere(fn ($q) => $q->whereNull('class_id')->where('department_id', $departmentId)));
     }
 
     public function scopeForCampus($query, int $campusId)

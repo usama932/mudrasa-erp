@@ -44,7 +44,7 @@ beforeEach(function () {
     ], $extra);
 });
 
-test('a campus manager sees the own campus instead of a choice, and no section', function () {
+test('a campus manager sees the own campus instead of a choice, and no section without sections', function () {
     foreach (['school.students.create', 'school.teachers.create', 'school.classes.create'] as $route) {
         $this->actingAs($this->manager)->get(route($route))->assertOk()
             ->assertSee('Own Campus')->assertDontSee('Other Campus')
@@ -53,7 +53,8 @@ test('a campus manager sees the own campus instead of a choice, and no section',
     }
 
     $this->actingAs($this->admin)->get(route('school.students.create'))->assertOk()
-        ->assertSee('id="campus_id"', false)->assertSee('Other Campus')->assertDontSee('name="section_id"', false);
+        ->assertSee('id="campus_id"', false)->assertSee('Other Campus')
+        ->assertSee('<div id="section-field" style="display:none">', false)->assertDontSee('data-class=', false);
 });
 
 test('a student added by a campus manager goes to the own campus whatever is sent', function () {

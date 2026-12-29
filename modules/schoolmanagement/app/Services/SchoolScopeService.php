@@ -34,7 +34,14 @@ class SchoolScopeService
             return null;
         }
 
-        return CampusUser::where('user_id', $user->id)->where('is_active', true)->value('department_id');
+        $departmentId = CampusUser::where('user_id', $user->id)->where('is_active', true)->value('department_id');
+
+        // A school clerk without a department sees no students at all, never every student.
+        if ($departmentId === null && $user->hasRole('school_clerk')) {
+            return 0;
+        }
+
+        return $departmentId;
     }
 
     public static function getUserRoleType(User $user): ?string

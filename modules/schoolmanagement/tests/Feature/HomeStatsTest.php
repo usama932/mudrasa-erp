@@ -12,10 +12,10 @@ pest()->use(RefreshDatabase::class);
 
 beforeEach(function () {
     Permission::firstOrCreate(['name' => 'school_student.view', 'guard_name' => 'web']);
-    Role::firstOrCreate(['name' => 'school_clerk', 'guard_name' => 'web'])->syncPermissions(['school_student.view']);
+    Role::firstOrCreate(['name' => 'student_viewer', 'guard_name' => 'web'])->syncPermissions(['school_student.view']);
 
     $this->clerk = User::factory()->create();
-    $this->clerk->assignRole('school_clerk');
+    $this->clerk->assignRole('student_viewer');
 });
 
 test('school staff see the students tile and an enrolled-only student count on home', function () {
