@@ -14,9 +14,10 @@ class DepartmentService extends BaseService
         return Department::class;
     }
 
-    public function getDepartmentsDropdown(?int $campusId = null): array
+    public function getDepartmentsDropdown(?int $campusId = null, ?int $onlyDepartmentId = null): array
     {
-        $query = Department::query()->active()->orderBy('name');
+        $query = Department::query()->active()->orderBy('name')
+            ->when($onlyDepartmentId !== null, fn ($q) => $q->whereKey($onlyDepartmentId));
 
         if ($campusId !== null) {
             $query->forCampus($campusId);

@@ -48,6 +48,15 @@
                         />
                     </div>
                     <div>
+                        <x-inputs.input
+                            name="username"
+                            :label="bi('Username')"
+                            :value="old('username')"
+                            placeholder="zulkifl.mdq"
+                            required
+                        />
+                    </div>
+                    <div>
                         <x-inputs.password
                             name="password"
                             :label="bi('Password')"
@@ -63,6 +72,15 @@
                             :value="old('role_type')"
                             required
                         />
+                    </div>
+                    <div>
+                        <x-inputs.select
+                            name="department_id"
+                            :label="bi('Limit to department')"
+                            :options="['' => bi('All departments')] + $departments"
+                            :value="old('department_id')"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">{{ bi('Required for the school fee clerk: they will only see the students of this department.') }}</p>
                     </div>
                 </div>
             </div>

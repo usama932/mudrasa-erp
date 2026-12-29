@@ -107,6 +107,15 @@ class AdminMenuItem
 
     public function setChildren(array $children): self
     {
+        // Leave out children the signed-in user may not open, as is already
+        // done for children passed as arrays to AdminMenuService.
+        if (Auth::check()) {
+            $children = array_values(array_filter(
+                $children,
+                fn ($child) => ! $child instanceof self || $child->userHasPermission()
+            ));
+        }
+
         $this->children = $children;
 
         return $this;

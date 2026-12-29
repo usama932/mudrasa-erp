@@ -19,6 +19,7 @@ class CampusUserService
                 'first_name' => $data['first_name'],
                 'last_name' => $data['last_name'] ?? '',
                 'email' => $data['email'],
+                'username' => $data['username'],
                 'password' => bcrypt($data['password']),
                 'email_verified_at' => now(),
             ]);
@@ -37,6 +38,7 @@ class CampusUserService
                 'campus_id' => $campusId,
                 'user_id' => $user->id,
                 'role_type' => $data['role_type'],
+                'department_id' => $data['department_id'] ?? null,
                 'extra_permissions' => $toGrant ?: null,
                 'is_active' => true,
                 'created_by' => $creator->id,
@@ -49,6 +51,7 @@ class CampusUserService
         return DB::transaction(function () use ($campusUser, $data, $actor) {
             $campusUser->update([
                 'role_type' => $data['role_type'] ?? $campusUser->role_type,
+                'department_id' => array_key_exists('department_id', $data) ? $data['department_id'] : $campusUser->department_id,
                 'is_active' => isset($data['is_active']) ? (bool) $data['is_active'] : $campusUser->is_active,
             ]);
 
@@ -99,6 +102,7 @@ class CampusUserService
             'exam_assistant_manager' => 'exam_assistant_manager',
             'accounts_exam' => 'campus_accounts_exam',
             'teacher' => 'teacher',
+            'school_clerk' => 'school_clerk',
             default => 'campus_assistant_manager',
         };
     }

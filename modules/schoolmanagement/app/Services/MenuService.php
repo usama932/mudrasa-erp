@@ -199,7 +199,8 @@ class MenuService
                 'route' => route('school.fees.sheet'),
                 'active' => Route::is('school.fees.sheet'),
                 'priority' => 65,
-                'permissions' => ['school_fee.view'],
+                // Shows monthly totals: for those who set fees, not for the fee clerk.
+                'permissions' => ['school_fee.set', 'school_fee.report'],
             ]),
             (new AdminMenuItem())->setAttributes([
                 'label' => bi('Fee Reports'),

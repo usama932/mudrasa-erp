@@ -20,6 +20,12 @@ trait UsesOwnCampus
         if ($campusId !== null && $this->campusIsSent()) {
             $this->merge(['campus_id' => $campusId]);
         }
+
+        // Staff of one department (the school clerk) always save to that department.
+        $departmentId = SchoolScopeService::getUserDepartmentId($this->user());
+        if ($departmentId !== null && array_key_exists('department_id', $this->rules())) {
+            $this->merge(['department_id' => $departmentId]);
+        }
     }
 
     protected function ownCampusId(): ?int
@@ -32,8 +38,17 @@ trait UsesOwnCampus
     {
         $rule = new Exists($table, 'id');
         $campusId = $this->ownCampusId();
+        $departmentId = SchoolScopeService::getUserDepartmentId($this->user());
 
-        return $campusId === null ? $rule : $rule->where('campus_id', $campusId);
+        if ($campusId !== null) {
+            $rule->where('campus_id', $campusId);
+        }
+        // Classes of a department-limited user must be in that department.
+        if ($departmentId !== null && $table === 'school_classes') {
+            $rule->where('department_id', $departmentId);
+        }
+
+        return $rule;
     }
 
     /** Forms with a campus field; a form without one (exam) leaves the request alone. */

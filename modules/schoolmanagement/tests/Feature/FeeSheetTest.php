@@ -19,7 +19,7 @@ pest()->use(RefreshDatabase::class);
 beforeEach(function () {
     $this->withoutMiddleware(VerifyCsrfToken::class);
 
-    foreach (['school_fee.view', 'school_fee.collect', 'school_fee.set', 'school_accounts.view'] as $perm) {
+    foreach (['school_fee.view', 'school_fee.collect', 'school_fee.set', 'school_fee.report', 'school_accounts.view'] as $perm) {
         Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
     }
     $this->admin = User::factory()->create();
@@ -149,7 +149,7 @@ test('bad input is refused', function () {
 test('viewing needs fee permission and saving needs the set-fee permission', function () {
     $viewer = User::factory()->create();
     $viewer->assignRole(Role::firstOrCreate(['name' => 'superadmin', 'guard_name' => 'web']));
-    $viewer->givePermissionTo('school_fee.view');
+    $viewer->givePermissionTo(['school_fee.view', 'school_fee.report']);
     Role::findByName('superadmin', 'web')->revokePermissionTo('school_fee.set');
 
     $this->actingAs($viewer)->get(route('school.fees.sheet'))->assertOk()->assertDontSee('fee-modal-fee', false);

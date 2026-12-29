@@ -511,5 +511,8 @@
     "Site Icon": "چھوٹا آئیکن (رسید پر بھی)",
     "Site Favicon": "براؤزر ٹیب کا آئیکن",
     "Login Page Image": "لاگ اِن صفحے کی تصویر",
-    "Large photo beside the login form, up to 5 MB. The standard photo shows when this is empty.": "لاگ اِن فارم کے ساتھ بڑی تصویر، 5 MB تک۔ خالی ہو تو پہلے والی تصویر نظر آئے گی۔"
+    "Large photo beside the login form, up to 5 MB. The standard photo shows when this is empty.": "لاگ اِن فارم کے ساتھ بڑی تصویر، 5 MB تک۔ خالی ہو تو پہلے والی تصویر نظر آئے گی۔",
+    "Footer text": "فوٹر کی تحریر",
+    "e.g. All rights reserved by ...": "مثلاً: All rights reserved by ...",
+    "Shown at the bottom of every admin page, after the site name.": "ہر ایڈمن صفحے کے نیچے، ادارے کے نام کے بعد نظر آتی ہے۔"
 }

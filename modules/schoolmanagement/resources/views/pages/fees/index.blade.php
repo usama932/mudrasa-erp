@@ -2,7 +2,7 @@
     @php
         $money = fn ($v) => number_format((float) $v, 0);
         $methodLabels = ['cash' => bi('Cash'), 'bank_transfer' => bi('Bank Transfer'), 'cheque' => bi('Cheque')];
-        $cards = [
+        $cards = ! $stats ? [] : [
             ['label' => bi("Today's collection"), 'value' => $money($stats['today_collection']), 'icon' => 'lucide:hand-coins', 'tint' => 'bg-emerald-100 text-emerald-700'],
             ['label' => bi('This Month Collection'), 'value' => $money($stats['this_month_collection']), 'icon' => 'lucide:banknote', 'tint' => 'bg-sky-100 text-sky-700'],
             ['label' => bi('Pending Monthly Dues'), 'value' => $stats['pending_dues'], 'icon' => 'lucide:circle-alert', 'tint' => 'bg-rose-100 text-rose-700'],
@@ -11,6 +11,7 @@
     @endphp
 
     <div class="flex flex-col gap-4">
+        @if ($stats)
         <section aria-label="{{ __('Statistics') }}" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
             @foreach ($cards as $card)
                 <div class="info-card flex items-center gap-3 p-4">
@@ -24,6 +25,7 @@
                 </div>
             @endforeach
         </section>
+        @endif
 
         <x-card>
             <form method="GET" action="{{ route('school.fees.index') }}" class="mb-3 flex flex-wrap items-end gap-2">

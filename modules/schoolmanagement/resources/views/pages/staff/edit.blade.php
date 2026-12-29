@@ -28,6 +28,15 @@
                     </div>
                     <div>
                         <x-inputs.select
+                            name="department_id"
+                            :label="bi('Limit to department')"
+                            :options="['' => bi('All departments')] + $departments"
+                            :value="old('department_id', $staff->department_id)"
+                        />
+                        <p class="text-xs text-gray-500 mt-1">{{ bi('Required for the school fee clerk: they will only see the students of this department.') }}</p>
+                    </div>
+                    <div>
+                        <x-inputs.select
                             name="is_active"
                             :label="bi('Status')"
                             :options="[1 => bi('Active'), 0 => bi('Inactive')]"

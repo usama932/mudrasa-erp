@@ -38,6 +38,7 @@ class FeeController extends SchoolManagementController
         $receipts = FeeReceipt::query()
             ->with(['student.schoolClass', 'lines:id,receipt_id,fee_month', 'collectedBy'])
             ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
+            ->when($this->ownDepartmentId(), fn ($q, $departmentId) => $q->whereHas('student', fn ($s) => $s->where('department_id', $departmentId)))
             ->when(! $campusId && $request->filled('campus'), fn ($q) => $q->where('campus_id', $request->integer('campus')))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
@@ -64,7 +65,8 @@ class FeeController extends SchoolManagementController
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.fees.index', [
             'receipts' => $receipts,
-            'stats' => $this->feeService->getDashboardStats($campusId),
+            // Totals are for those who may see fee reports, not for the fee clerk.
+            'stats' => auth()->user()->can('school_fee.report') ? $this->feeService->getDashboardStats($campusId) : null,
             'campuses' => $campusId === null ? Campus::orderBy('name')->get(['id', 'name']) : collect(),
             'filters' => $request->only(['search', 'month', 'state', 'campus']),
         ]);
@@ -116,6 +118,7 @@ class FeeController extends SchoolManagementController
     {
         abort_unless(auth()->user()->can('school_fee.view') || auth()->user()->can('school_fee.collect'), 403);
         $this->authorizeCampus($receipt->campus_id);
+        abort_unless($this->ownDepartmentId() === null || $receipt->student()->where('department_id', $this->ownDepartmentId())->exists(), 404);
 
         $receipt->load(['student.schoolClass', 'student.section', 'campus', 'lines', 'collectedBy', 'cancelledBy']);
 
@@ -162,9 +165,9 @@ class FeeController extends SchoolManagementController
         $campusId = SchoolScopeService::getUserCampusId(auth()->user());
 
         $students = Student::query()
+            ->forUser(auth()->user())
             ->with('schoolClass:id,name')
             ->where('enrollment_status', 'enrolled')
-            ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($q) use ($search) {
                     $q->where('student_name', 'like', "%{$search}%")
@@ -235,11 +238,7 @@ class FeeController extends SchoolManagementController
 
     private function scopedStudent(int $id): ?Student
     {
-        $campusId = SchoolScopeService::getUserCampusId(auth()->user());
-
-        return Student::query()
-            ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
-            ->find($id);
+        return Student::query()->forUser(auth()->user())->find($id);
     }
 
     private function authorizeCampus(?int $campusId): void

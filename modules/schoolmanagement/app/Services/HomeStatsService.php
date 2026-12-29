@@ -28,8 +28,8 @@ class HomeStatsService
 
         if ($user->can('school_student.view')) {
             $count = Student::query()
+                ->forUser($user)
                 ->where('enrollment_status', 'enrolled')
-                ->when($campusId, fn ($q) => $q->where('campus_id', $campusId))
                 ->count();
 
             $cards[] = [
@@ -63,7 +63,8 @@ class HomeStatsService
             ];
         }
 
-        if ($user->can('school_fee.view')) {
+        // Money totals: only for those who may see fee reports, not for the fee clerk.
+        if ($user->can('school_fee.report')) {
             $collected = FeeReceipt::query()
                 ->active()
                 ->whereBetween('payment_date', [now()->startOfMonth()->toDateString(), now()->endOfMonth()->toDateString()])

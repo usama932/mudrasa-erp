@@ -25,6 +25,18 @@ class SchoolScopeService
         return Campus::where('manager_id', $user->id)->value('id');
     }
 
+    /**
+     * Department of staff limited to one department (the school clerk); null for everyone else.
+     */
+    public static function getUserDepartmentId(User $user): ?int
+    {
+        if (self::isSuperAdmin($user)) {
+            return null;
+        }
+
+        return CampusUser::where('user_id', $user->id)->where('is_active', true)->value('department_id');
+    }
+
     public static function getUserRoleType(User $user): ?string
     {
         if (self::isSuperAdmin($user)) {

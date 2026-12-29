@@ -30,7 +30,8 @@ class FeeSheetController extends SchoolManagementController
     public function index(Request $request): Renderable
     {
         $user = auth()->user();
-        abort_unless($user->can('school_fee.view'), 403);
+        // The sheet shows monthly totals: for those who set fees or see fee reports, not for the fee clerk.
+        abort_unless($user->can('school_fee.set') || $user->can('school_fee.report'), 403);
 
         $ownCampusId = SchoolScopeService::getUserCampusId($user);
         $campusId = $ownCampusId ?? ($request->integer('campus_id') ?: null);

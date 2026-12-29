@@ -98,12 +98,20 @@
                 @include('schoolmanagement::partials.campus-field', ['value' => $student?->campus_id, 'campuses' => $campuses ?? []])
             </div>
             <div>
-                <x-inputs.select
-                    name="department_id"
-                    :label="bi('Department')"
-                    :options="['' => bi('-- Select Department --')] + ($departments ?? [])"
-                    :value="old('department_id', $student?->department_id)"
-                />
+                @php $ownDepartmentId = \Modules\SchoolManagement\Services\SchoolScopeService::getUserDepartmentId(auth()->user()); @endphp
+                @if ($ownDepartmentId)
+                    {{-- Staff of one department (the school clerk) always admit to that department. --}}
+                    <span class="form-label">{{ bi('Department') }}</span>
+                    <p class="flex h-10 items-center font-semibold text-gray-900 dark:text-white">{{ ($departments ?? [])[$ownDepartmentId] ?? '—' }}</p>
+                    <input type="hidden" name="department_id" value="{{ $ownDepartmentId }}">
+                @else
+                    <x-inputs.select
+                        name="department_id"
+                        :label="bi('Department')"
+                        :options="['' => bi('-- Select Department --')] + ($departments ?? [])"
+                        :value="old('department_id', $student?->department_id)"
+                    />
+                @endif
             </div>
             <div>
                 <x-inputs.select

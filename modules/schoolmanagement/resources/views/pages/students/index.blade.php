@@ -14,12 +14,14 @@
                     @endforeach
                 </select>
                 @endif
+                @unless(\Modules\SchoolManagement\Services\SchoolScopeService::getUserDepartmentId(auth()->user()))
                 <select id="dt-department" class="form-control text-sm">
                     <option value="">{{ bi('All Departments') }}</option>
                     @foreach(\Modules\SchoolManagement\Models\Department::orderBy('name')->get() as $d)
                     <option value="{{ $d->id }}">{{ $d->name }}</option>
                     @endforeach
                 </select>
+                @endunless
                 <select id="dt-class" class="form-control text-sm">
                     <option value="">{{ bi('All Classes') }}</option>
                     @foreach(\Modules\SchoolManagement\Models\SchoolClass::orderBy('name')->get() as $cl)

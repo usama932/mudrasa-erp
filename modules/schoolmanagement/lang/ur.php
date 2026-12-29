@@ -855,4 +855,9 @@ return [
     'No enrolled student matches the chosen class or category.' => 'منتخب جماعت یا کیٹیگری میں کوئی زیرِ تعلیم طالب علم نہیں۔',
     'Enrolled students' => 'زیرِ تعلیم طلباء',
     'In no category' => 'کسی کیٹگری میں نہیں',
+    'School Fee Clerk' => 'اسکول فیس منتظم',
+    'Limit to department' => 'صرف اس شعبے تک محدود',
+    'All departments' => 'تمام شعبے',
+    'Required for the school fee clerk: they will only see the students of this department.' => 'اسکول فیس منتظم کے لیے لازمی: انہیں صرف اسی شعبے کے طلباء نظر آئیں گے۔',
+    'Username' => 'یوزر نیم',
 ];

@@ -14,6 +14,7 @@ class CampusUser extends Model
 
     protected $fillable = [
         'campus_id',
+        'department_id',
         'user_id',
         'role_type',
         'extra_permissions',
@@ -32,6 +33,12 @@ class CampusUser extends Model
     public function campus(): BelongsTo
     {
         return $this->belongsTo(Campus::class, 'campus_id');
+    }
+
+    /** Set for staff limited to one department, such as the school clerk. */
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class, 'department_id');
     }
 
     public function user(): BelongsTo

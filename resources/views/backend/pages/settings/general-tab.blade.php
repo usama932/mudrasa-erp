@@ -21,6 +21,13 @@
             </div>
         </div>
 
+        <div class="md:w-1/2">
+            <label class="form-label" for="footer_text">{{ __('Footer text') }}</label>
+            <input type="text" id="footer_text" name="footer_text" maxlength="200" class="form-control"
+                value="{{ config('settings.footer_text') ?? '' }}" placeholder="{{ __('e.g. All rights reserved by ...') }}">
+            <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ __('Shown at the bottom of every admin page, after the site name.') }}</p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <!-- Column 1: Site Logo Full Lite and Dark -->
             <div>

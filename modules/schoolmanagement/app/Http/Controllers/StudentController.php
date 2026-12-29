@@ -63,7 +63,9 @@ class StudentController extends SchoolManagementController
             $query->where('campus_id', $request->integer('campus'));
         }
 
-        if ($request->filled('department')) {
+        if ($this->ownDepartmentId() !== null) {
+            $query->where('department_id', $this->ownDepartmentId());
+        } elseif ($request->filled('department')) {
             $query->where('department_id', $request->integer('department'));
         }
 
@@ -148,8 +150,8 @@ class StudentController extends SchoolManagementController
 
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.create', [
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
-            'departments' => $this->departmentService->getDepartmentsDropdown($campusId),
-            'classes' => $this->classService->getClassesDropdown($campusId),
+            'departments' => $this->departmentService->getDepartmentsDropdown($campusId, $this->ownDepartmentId()),
+            'classes' => $this->classService->getClassesDropdown($campusId, $this->ownDepartmentId()),
         ]);
     }
 
@@ -164,7 +166,7 @@ class StudentController extends SchoolManagementController
 
     public function show(int $student): Renderable
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         /** @var Student $studentModel */
         $studentModel = Student::with(['campus', 'department', 'schoolClass', 'section'])->findOrFail($student);
 
@@ -184,7 +186,7 @@ class StudentController extends SchoolManagementController
      */
     public function photo(int $student): StreamedResponse
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         abort_unless(auth()->user()->can('school_student.view'), 403);
 
         $path = Student::query()->findOrFail($student)->student_image;
@@ -209,8 +211,8 @@ class StudentController extends SchoolManagementController
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.edit', [
             'student' => $studentModel,
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
-            'departments' => $this->departmentService->getDepartmentsDropdown($studentModel->campus_id),
-            'classes' => $this->classService->getClassesDropdown($studentModel->campus_id),
+            'departments' => $this->departmentService->getDepartmentsDropdown($studentModel->campus_id, $this->ownDepartmentId()),
+            'classes' => $this->classService->getClassesDropdown($studentModel->campus_id, $this->ownDepartmentId()),
         ]);
     }
 
@@ -236,7 +238,7 @@ class StudentController extends SchoolManagementController
 
     public function recordLeaving(RecordStudentLeavingRequest $request, int $student): RedirectResponse|JsonResponse
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         $this->studentService->recordLeaving($student, $request->validated());
 
         if ($request->wantsJson()) {
@@ -250,7 +252,7 @@ class StudentController extends SchoolManagementController
 
     public function readmit(Request $request, int $student): RedirectResponse|JsonResponse
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         abort_unless(auth()->user()->can('school_student.edit'), 403);
 
         $this->studentService->readmit($student);
@@ -266,7 +268,7 @@ class StudentController extends SchoolManagementController
 
     public function updateParaQuantity(UpdateParaQuantityRequest $request, int $student): JsonResponse
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         $data = $request->validated();
         $studentModel = $this->studentService->updateParaQuantity($student, (float) $data['para_quantity'], $data['para_detail'] ?? null);
 
@@ -293,7 +295,7 @@ class StudentController extends SchoolManagementController
 
     public function destroy(Request $request, int $student): RedirectResponse|JsonResponse
     {
-        $this->ensureOwnCampus(Student::class, $student);
+        $this->ensureVisibleStudent($student);
         abort_unless(auth()->user()->can('school_student.delete'), 403);
 
         $this->studentService->delete($student);

@@ -7,8 +7,10 @@ namespace Modules\SchoolManagement\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Modules\SchoolManagement\Models\Campus;
 use Modules\SchoolManagement\Models\CampusUser;
+use Modules\SchoolManagement\Models\Department;
 use Modules\SchoolManagement\Services\CampusUserService;
 use Modules\SchoolManagement\Services\SchoolScopeService;
 
@@ -61,6 +63,7 @@ class SchoolStaffController extends SchoolManagementController
             'campusId' => $campusId,
             'grantablePermissions' => $this->campusUserService->getGrantablePermissions(auth()->user()),
             'roleTypes' => $this->getRoleTypes(),
+            'departments' => $this->departmentOptions($campusId),
         ]);
     }
 
@@ -73,10 +76,12 @@ class SchoolStaffController extends SchoolManagementController
             'first_name' => ['required', 'string', 'max:255'],
             'last_name' => ['nullable', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:users,email'],
+            'username' => ['required', 'regex:/^[A-Za-z0-9._-]+$/', 'max:100', 'unique:users,username'],
             'password' => ['required', 'string', 'min:8'],
-            'role_type' => ['required', 'in:main_manager,assistant_manager,account_manager,assistant_account_manager,exam_manager,exam_assistant_manager,accounts_exam,teacher'],
+            'role_type' => ['required', 'in:main_manager,assistant_manager,account_manager,assistant_account_manager,exam_manager,exam_assistant_manager,accounts_exam,teacher,school_clerk'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string'],
+            'department_id' => $this->departmentRules($request, (int) (SchoolScopeService::getUserCampusId(auth()->user()) ?? $request->integer('campus_id'))),
         ]);
 
         $this->campusUserService->create($data, auth()->user());
@@ -103,6 +108,7 @@ class SchoolStaffController extends SchoolManagementController
             'staff' => $staff->load(['campus', 'user']),
             'grantablePermissions' => $this->campusUserService->getGrantablePermissions(auth()->user()),
             'roleTypes' => $this->getRoleTypes(),
+            'departments' => $this->departmentOptions($staff->campus_id),
         ]);
     }
 
@@ -116,10 +122,11 @@ class SchoolStaffController extends SchoolManagementController
         }
 
         $data = $request->validate([
-            'role_type' => ['required', 'in:main_manager,assistant_manager,account_manager,assistant_account_manager,exam_manager,exam_assistant_manager,accounts_exam,teacher'],
+            'role_type' => ['required', 'in:main_manager,assistant_manager,account_manager,assistant_account_manager,exam_manager,exam_assistant_manager,accounts_exam,teacher,school_clerk'],
             'is_active' => ['nullable', 'boolean'],
             'permissions' => ['nullable', 'array'],
             'permissions.*' => ['string'],
+            'department_id' => $this->departmentRules($request, (int) $staff->campus_id),
         ]);
 
         $this->campusUserService->update($staff, $data, auth()->user());
@@ -156,6 +163,35 @@ class SchoolStaffController extends SchoolManagementController
             'exam_assistant_manager' => bi('Exam Assistant Manager'),
             'accounts_exam' => bi('Accounts & Exams'),
             'teacher' => bi('Teacher'),
+            'school_clerk' => bi('School Fee Clerk'),
+        ];
+    }
+
+    /**
+     * Departments a staff member can be limited to, labelled with their campus.
+     *
+     * @return array<int, string>
+     */
+    private function departmentOptions(?int $campusId): array
+    {
+        return Department::query()->active()->with('campus:id,name')
+            ->when($campusId !== null, fn ($q) => $q->where('campus_id', $campusId))
+            ->orderBy('campus_id')->orderBy('name')->get()
+            ->mapWithKeys(fn (Department $d) => [$d->id => $campusId !== null ? $d->name : $d->name.' ('.($d->campus?->name ?? '').')'])
+            ->all();
+    }
+
+    /**
+     * A school clerk must be limited to a department of the staff member's own campus.
+     *
+     * @return array<int, mixed>
+     */
+    private function departmentRules(Request $request, int $campusId): array
+    {
+        return [
+            $request->input('role_type') === 'school_clerk' ? 'required' : 'nullable',
+            'integer',
+            Rule::exists('school_departments', 'id')->where('campus_id', $campusId)->whereNull('deleted_at'),
         ];
     }
 }

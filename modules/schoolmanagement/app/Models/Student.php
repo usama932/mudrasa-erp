@@ -144,13 +144,17 @@ class Student extends Model
     }
 
     /**
-     * Students the user may work with: staff of one campus only their own.
+     * Students the user may work with: staff of one campus only their own, and
+     * staff of one department (the school clerk) only that department.
      */
     public function scopeForUser($query, User $user)
     {
         $campusId = SchoolScopeService::getUserCampusId($user);
+        $departmentId = SchoolScopeService::getUserDepartmentId($user);
 
-        return $campusId === null ? $query : $query->where('campus_id', $campusId);
+        return $query
+            ->when($campusId !== null, fn ($q) => $q->where('campus_id', $campusId))
+            ->when($departmentId !== null, fn ($q) => $q->where('department_id', $departmentId));
     }
 
     public function scopeForCampus($query, int $campusId)

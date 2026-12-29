@@ -15,6 +15,18 @@ class SchoolManagementController extends Controller
         return SchoolScopeService::getUserCampusId(auth()->user());
     }
 
+    /** Department of staff limited to one department (the school clerk); null for everyone else. */
+    protected function ownDepartmentId(): ?int
+    {
+        return SchoolScopeService::getUserDepartmentId(auth()->user());
+    }
+
+    /** A student outside the user's campus or department is "not found". */
+    protected function ensureVisibleStudent(int $id): void
+    {
+        abort_unless(\Modules\SchoolManagement\Models\Student::query()->forUser(auth()->user())->whereKey($id)->exists(), 404);
+    }
+
     /**
      * Campus staff may open only records of their own campus: others are "not found".
      *
