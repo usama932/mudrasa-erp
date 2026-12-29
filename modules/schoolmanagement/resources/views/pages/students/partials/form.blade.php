@@ -379,20 +379,12 @@
         </div>
     </div>
 
-    {{-- Agreement & Documents --}}
+    {{-- Photo & Documents --}}
     <div>
         <h3 class="text-base font-semibold text-gray-900 dark:text-white pb-2 border-b border-gray-200 dark:border-gray-700 mb-4">
-            {{ bi('Agreement & Documents') }}
+            {{ bi('Photo & Documents') }}
         </h3>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-                <x-inputs.date-picker
-                    class="form-input"
-                    name="agreement_date"
-                    :label="bi('Agreement Date')"
-                    :value="old('agreement_date', $student?->agreement_date?->format('Y-m-d'))"
-                />
-            </div>
             <div>
                 <label class="form-label">{{ bi('Status') }}</label>
                 <select name="status" class="form-control">

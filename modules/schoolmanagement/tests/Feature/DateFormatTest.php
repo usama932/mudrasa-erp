@@ -34,8 +34,8 @@ test('every date on the student form is shown as dd/mm/yyyy', function () {
         $html = $this->actingAs($this->admin)->get($url)->assertOk()->getContent();
 
         expect($html)->not->toContain('type="date"')
-            ->and(substr_count($html, 'placeholder="dd/mm/yyyy"'))->toBe(4)
-            ->and(substr_count($html, 'altFormat'))->toBe(4);
+            ->and(substr_count($html, 'placeholder="dd/mm/yyyy"'))->toBe(3)
+            ->and(substr_count($html, 'altFormat'))->toBe(3);
     }
 
     // The underlying value stays Y-m-d; only the visible field is formatted.

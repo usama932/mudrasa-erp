@@ -860,4 +860,5 @@ return [
     'All departments' => 'تمام شعبے',
     'Required for the school fee clerk: they will only see the students of this department.' => 'اسکول فیس منتظم کے لیے لازمی: انہیں صرف اسی شعبے کے طلباء نظر آئیں گے۔',
     'Username' => 'یوزر نیم',
+    'Photo & Documents' => 'تصویر اور دستاویزات',
 ];

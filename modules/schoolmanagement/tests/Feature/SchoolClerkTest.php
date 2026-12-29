@@ -121,3 +121,11 @@ test('the clerk home screen has no fee money and no campus or fee-report tiles',
         ->assertDontSee(route('school.fees.sheet'))
         ->assertDontSee(route('school.campuses.index'));
 });
+
+test('the clerk student form fixes the campus and department and has no agreement date', function () {
+    $this->actingAs($this->clerk)->get(route('school.students.create'))->assertOk()
+        ->assertSee('<input type="hidden" name="campus_id" value="'.$this->campus->id.'">', false)
+        ->assertSee('<input type="hidden" name="department_id" value="'.$this->school->id.'">', false)
+        ->assertDontSee('name="campus_id" class', false)
+        ->assertDontSee('agreement_date', false);
+});
