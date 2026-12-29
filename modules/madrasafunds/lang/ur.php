@@ -158,4 +158,5 @@ return [
 
     // Home stats
     'Today\'s collection' => 'آج کی وصولی',
+    'This user has made fund receipts, so deleting would erase them. Make the user inactive instead.' => 'اس صارف نے فنڈ کی رسیدیں بنائی ہیں، اس لیے حذف کرنے سے وہ مٹ جائیں گی۔ اس کی بجائے صارف کو غیر فعال کر دیں۔',
 ];

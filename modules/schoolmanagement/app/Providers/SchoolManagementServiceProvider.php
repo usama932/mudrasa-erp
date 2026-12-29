@@ -4,9 +4,13 @@ namespace Modules\SchoolManagement\Providers;
 
 use App\Enums\Hooks\AdminFilterHook;
 use App\Enums\Hooks\AuthFilterHook;
+use App\Models\User;
 use App\Support\Facades\Hook;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\SchoolManagement\Models\FeePayment;
+use Modules\SchoolManagement\Models\Teacher;
 use Modules\SchoolManagement\Services\ModuleService;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -36,6 +40,21 @@ class SchoolManagementServiceProvider extends ServiceProvider
         // Bootstrap module services (menu, permissions, etc.)
         $this->app->booted(function () {
             $this->app->make(ModuleService::class)->bootstrap();
+        });
+
+        $this->protectUsersWithRecords();
+    }
+
+    /**
+     * Deleting a user removes, through the database, the fee lines they collected
+     * and their teacher record. Refuse instead: such staff are made inactive.
+     */
+    protected function protectUsersWithRecords(): void
+    {
+        User::deleting(function (User $user) {
+            if (FeePayment::where('collected_by', $user->id)->exists() || Teacher::where('user_id', $user->id)->exists()) {
+                throw new HttpResponseException(back()->with('error', bi('This user has collected fees or is a teacher, so deleting would erase those records. Make them inactive under Staff instead.')));
+            }
         });
     }
 

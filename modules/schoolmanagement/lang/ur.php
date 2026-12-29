@@ -861,4 +861,5 @@ return [
     'Required for the school fee clerk: they will only see the students of this department.' => 'اسکول فیس منتظم کے لیے لازمی: انہیں صرف اسی شعبے کے طلباء نظر آئیں گے۔',
     'Username' => 'یوزر نیم',
     'Photo & Documents' => 'تصویر اور دستاویزات',
+    'This user has collected fees or is a teacher, so deleting would erase those records. Make them inactive under Staff instead.' => 'اس صارف نے فیس وصول کی ہے یا یہ استاد ہے، اس لیے حذف کرنے سے وہ ریکارڈ مٹ جائے گا۔ اس کی بجائے عملہ میں جا کر اسے غیر فعال کر دیں۔',
 ];

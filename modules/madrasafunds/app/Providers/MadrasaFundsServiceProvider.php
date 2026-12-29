@@ -2,8 +2,11 @@
 
 namespace Modules\MadrasaFunds\Providers;
 
+use App\Models\User;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
+use Modules\MadrasaFunds\Models\Receipt;
 use Modules\MadrasaFunds\Services\ModuleService;
 use Nwidart\Modules\Traits\PathNamespace;
 use RecursiveDirectoryIterator;
@@ -33,6 +36,13 @@ class MadrasaFundsServiceProvider extends ServiceProvider
         // Bootstrap module services (menu, permissions, etc.)
         $this->app->booted(function () {
             $this->app->make(ModuleService::class)->bootstrap();
+        });
+
+        // Deleting a user would also delete, through the database, the receipts they made.
+        User::deleting(function (User $user) {
+            if (Receipt::where('created_by', $user->id)->exists()) {
+                throw new HttpResponseException(back()->with('error', mf_bi('This user has made fund receipts, so deleting would erase them. Make the user inactive instead.')));
+            }
         });
     }
 

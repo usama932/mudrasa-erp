@@ -158,3 +158,17 @@ test('a receipt prints on the 80mm receipt printer with both copies', function (
         ->assertSee('ادا کنندہ کی کاپی')
         ->assertSee('دفتر کی کاپی');
 });
+
+test('a user who made fund receipts is not deleted', function () {
+    foreach (['user.view', 'user.delete'] as $perm) {
+        Spatie\Permission\Models\Permission::firstOrCreate(['name' => $perm, 'guard_name' => 'web']);
+    }
+    $this->admin->givePermissionTo(['user.view', 'user.delete']);
+    $maker = App\Models\User::factory()->create();
+    $receipt = Receipt::factory()->create(['created_by' => $maker->id]);
+
+    $this->actingAs($this->admin)->delete(route('admin.users.destroy', $maker->id))->assertSessionHas('error');
+
+    expect(App\Models\User::find($maker->id))->not->toBeNull()
+        ->and(Receipt::find($receipt->id))->not->toBeNull();
+});
