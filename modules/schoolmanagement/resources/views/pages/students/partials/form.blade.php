@@ -484,9 +484,8 @@ window.schoolStudentForm = function () {
     var dobInput = document.getElementById('date_of_birth');
     var ageInput = document.getElementById('age');
 
-    function fillAge() {
-        if (!dobInput.value) return;
-        var dob   = dobInput.value.split('-').map(Number);
+    // dob: [year, month, day]
+    function setAge(dob) {
         var today = new Date();
         var month = today.getMonth() + 1;
         var age   = today.getFullYear() - dob[0];
@@ -494,7 +493,20 @@ window.schoolStudentForm = function () {
         ageInput.value = age >= 1 ? age : '';
     }
 
-    if (dobInput && ageInput) dobInput.addEventListener('change', fillAge);
+    function fillAge() {
+        if (dobInput.value) setAge(dobInput.value.split('-').map(Number));
+    }
+
+    if (dobInput && ageInput) {
+        dobInput.addEventListener('change', fillAge);
+        // While typing dd/mm/yyyy in the visible field: fill the age as soon as the date is complete,
+        // without waiting for the field to be left. (The picker adds that field after this runs.)
+        document.addEventListener('input', function (event) {
+            if (event.target.id !== 'date_of_birth-display') return;
+            var m = event.target.value.trim().match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+            if (m && +m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) setAge([+m[3], +m[2], +m[1]]);
+        });
+    }
 
     // Section: only the sections of the chosen class; hidden when the class has none.
     var classSel     = document.getElementById('class_id');
