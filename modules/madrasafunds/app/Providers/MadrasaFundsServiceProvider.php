@@ -3,7 +3,7 @@
 namespace Modules\MadrasaFunds\Providers;
 
 use App\Models\User;
-use Illuminate\Http\Exceptions\HttpResponseException;
+use Modules\MadrasaFunds\Exceptions\UserHasRecordsException;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\MadrasaFunds\Models\Receipt;
@@ -41,7 +41,7 @@ class MadrasaFundsServiceProvider extends ServiceProvider
         // Deleting a user would also delete, through the database, the receipts they made.
         User::deleting(function (User $user) {
             if (Receipt::where('created_by', $user->id)->exists()) {
-                throw new HttpResponseException(back()->with('error', mf_bi('This user has made fund receipts, so deleting would erase them. Make the user inactive instead.')));
+                throw new UserHasRecordsException(mf_bi('This user has made fund receipts, so deleting would erase them. Make the user inactive instead.'));
             }
         });
     }

@@ -55,3 +55,23 @@ test('a user who collected fees or is a teacher is not deleted', function () {
     $this->actingAs($this->admin)->delete(route('admin.users.destroy', $teacher->user_id))->assertSessionHas('error');
     expect(Teacher::find($teacher->id))->not->toBeNull();
 });
+
+test('the users list explains why a fee collector is not deleted', function () {
+    (require base_path('database/migrations/2026_12_29_000001_grant_user_delete_to_admin_role.php'))->up();
+    app(Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+    $clerk = User::factory()->create();
+    $plain = User::factory()->create();
+    $student = Student::factory()->create(['monthly_fee' => 1000, 'admission_date' => now()->startOfMonth()]);
+    app(FeeService::class)->collect(['student_id' => $student->id, 'months' => [now()->format('Y-m')], 'amount_paid' => 1000, 'payment_method' => 'cash'], $clerk->id);
+
+    $this->actingAs($this->admin->fresh());
+    Livewire\Livewire::test(App\Livewire\Datatable\UserDatatable::class)
+        ->call('deleteItem', $clerk->id)
+        ->assertDispatched('notify', fn ($name, $params) => ($params[0]['variant'] ?? null) === 'error'
+            && str_contains($params[0]['message'] ?? '', bi('This user has collected fees or is a teacher, so deleting would erase those records. Make them inactive under Staff instead.')))
+        ->call('deleteItem', $plain->id)
+        ->assertDispatched('notify', fn ($name, $params) => ($params[0]['variant'] ?? null) === 'success');
+
+    expect(User::find($clerk->id))->not->toBeNull()->and(User::find($plain->id))->toBeNull();
+});

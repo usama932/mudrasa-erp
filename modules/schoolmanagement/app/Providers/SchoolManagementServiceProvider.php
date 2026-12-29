@@ -5,8 +5,8 @@ namespace Modules\SchoolManagement\Providers;
 use App\Enums\Hooks\AdminFilterHook;
 use App\Enums\Hooks\AuthFilterHook;
 use App\Models\User;
+use Modules\SchoolManagement\Exceptions\UserHasRecordsException;
 use App\Support\Facades\Hook;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Modules\SchoolManagement\Models\FeePayment;
@@ -53,7 +53,7 @@ class SchoolManagementServiceProvider extends ServiceProvider
     {
         User::deleting(function (User $user) {
             if (FeePayment::where('collected_by', $user->id)->exists() || Teacher::where('user_id', $user->id)->exists()) {
-                throw new HttpResponseException(back()->with('error', bi('This user has collected fees or is a teacher, so deleting would erase those records. Make them inactive under Staff instead.')));
+                throw new UserHasRecordsException(bi('This user has collected fees or is a teacher, so deleting would erase those records. Make them inactive under Staff instead.'));
             }
         });
     }
