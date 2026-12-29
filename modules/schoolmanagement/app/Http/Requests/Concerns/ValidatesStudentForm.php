@@ -27,7 +27,8 @@ trait ValidatesStudentForm
             'campus_id' => ['required', 'integer', 'exists:school_campuses,id'],
             'department_id' => ['nullable', 'integer', $this->inOwnCampus('school_departments')],
             'class_id' => ['required', 'integer', $this->inOwnCampus('school_classes')],
-            'section_id' => ['nullable', 'integer', $this->inOwnCampus('school_sections')],
+            // The section must belong to the chosen class.
+            'section_id' => ['nullable', 'integer', $this->inOwnCampus('school_sections')->where('class_id', (int) $this->input('class_id'))],
             'admission_date' => ['required', 'date'],
             'father_name' => ['nullable', 'string', 'max:191'],
             'b_form_no' => ['nullable', 'string', 'max:50'],

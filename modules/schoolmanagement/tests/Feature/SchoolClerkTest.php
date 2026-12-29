@@ -129,3 +129,25 @@ test('the clerk student form fixes the campus and department and has no agreemen
         ->assertDontSee('name="campus_id" class', false)
         ->assertDontSee('agreement_date', false);
 });
+
+test('a school student gets a section of the chosen class', function () {
+    $sectionA = Modules\SchoolManagement\Models\Section::factory()->create(['campus_id' => $this->campus->id, 'class_id' => $this->schoolClass->id, 'name' => 'Section A']);
+    $otherClass = SchoolClass::factory()->create(['campus_id' => $this->campus->id, 'department_id' => $this->school->id]);
+    $sectionB = Modules\SchoolManagement\Models\Section::factory()->create(['campus_id' => $this->campus->id, 'class_id' => $otherClass->id]);
+
+    $this->actingAs($this->clerk)->get(route('school.students.create'))->assertOk()
+        ->assertSee('id="section-field"', false)
+        ->assertSee('data-class="'.$this->schoolClass->id.'"', false);
+
+    $form = fn (string $no, int $section) => [
+        'student_name' => 'Sectioned', 'campus_id' => $this->campus->id, 'class_id' => $this->schoolClass->id, 'section_id' => $section,
+        'admission_no' => $no, 'admission_date' => now()->toDateString(), 'monthly_fee' => 800,
+        'enrollment_status' => 'enrolled', 'residential_status' => 'non_resident', 'food_at_madrasa' => 0,
+        'student_image' => UploadedFile::fake()->create('p.jpg', 10, 'image/jpeg'),
+    ];
+
+    $this->actingAs($this->clerk)->post(route('school.students.store'), $form('27101', $sectionB->id))->assertSessionHasErrors('section_id');
+    $this->actingAs($this->clerk)->post(route('school.students.store'), $form('27102', $sectionA->id))->assertSessionHasNoErrors();
+
+    expect(Student::where('admission_no', '27102')->sole()->section_id)->toBe($sectionA->id);
+});

@@ -122,6 +122,18 @@
                     required
                 />
             </div>
+            {{-- Shown only when the chosen class has sections (the school classes). --}}
+            <div id="section-field" style="display:none">
+                @php $sectionValue = (string) old('section_id', $student?->section_id); @endphp
+                <label class="form-label" for="section_id">{{ bi('Section') }}</label>
+                <select name="section_id" id="section_id" class="form-control">
+                    <option value="">{{ bi('-- Select Section --') }}</option>
+                    @foreach ($sections ?? [] as $section)
+                        <option value="{{ $section['id'] }}" data-class="{{ $section['class_id'] }}" @selected($sectionValue === (string) $section['id'])>{{ $section['name'] }}</option>
+                    @endforeach
+                </select>
+                @error('section_id')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
+            </div>
             <div>
                 <x-inputs.input
                     name="admission_no"
@@ -484,9 +496,31 @@ window.schoolStudentForm = function () {
 
     if (dobInput && ageInput) dobInput.addEventListener('change', fillAge);
 
+    // Section: only the sections of the chosen class; hidden when the class has none.
+    var classSel     = document.getElementById('class_id');
+    var sectionSel   = document.getElementById('section_id');
+    var sectionField = document.getElementById('section-field');
+
+    function filterSections() {
+        if (!classSel || !sectionSel) return;
+        var shown = 0;
+        Array.prototype.forEach.call(sectionSel.options, function (opt) {
+            if (!opt.value) return;
+            var match = opt.dataset.class === classSel.value;
+            opt.hidden = !match;
+            opt.disabled = !match;
+            if (match) shown++;
+            if (!match && opt.selected) sectionSel.value = '';
+        });
+        sectionField.style.display = shown ? '' : 'none';
+    }
+
+    if (classSel) classSel.addEventListener('change', filterSections);
+
     // init on page load
     toggleFood();
     toggleEnrollmentFields();
+    filterSections();
 };
 </script>
 @endpush

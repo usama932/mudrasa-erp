@@ -14,6 +14,7 @@ use Modules\SchoolManagement\Http\Requests\StoreStudentRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateParaQuantityRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateStudentRequest;
 use Modules\SchoolManagement\Http\Requests\UpdateStudentStatusRequest;
+use Modules\SchoolManagement\Models\Section;
 use Modules\SchoolManagement\Models\Student;
 use Modules\SchoolManagement\Services\CampusService;
 use Modules\SchoolManagement\Services\DepartmentService;
@@ -151,7 +152,8 @@ class StudentController extends SchoolManagementController
         return $this->renderViewWithBreadcrumbs('schoolmanagement::pages.students.create', [
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
             'departments' => $this->departmentService->getDepartmentsDropdown($campusId, $this->ownDepartmentId()),
-            'classes' => $this->classService->getClassesDropdown($campusId, $this->ownDepartmentId()),
+            'classes' => $classes = $this->classService->getClassesDropdown($campusId, $this->ownDepartmentId()),
+            'sections' => $this->sectionsOfClasses(array_keys($classes)),
         ]);
     }
 
@@ -212,7 +214,8 @@ class StudentController extends SchoolManagementController
             'student' => $studentModel,
             'campuses' => $this->campusService->getCampusesDropdown($campusId),
             'departments' => $this->departmentService->getDepartmentsDropdown($studentModel->campus_id, $this->ownDepartmentId()),
-            'classes' => $this->classService->getClassesDropdown($studentModel->campus_id, $this->ownDepartmentId()),
+            'classes' => $classes = $this->classService->getClassesDropdown($studentModel->campus_id, $this->ownDepartmentId()),
+            'sections' => $this->sectionsOfClasses(array_keys($classes)),
         ]);
     }
 
@@ -307,5 +310,19 @@ class StudentController extends SchoolManagementController
         session()->flash('success', bi('Student deleted successfully.'));
 
         return redirect()->route('school.students.index');
+    }
+
+    /**
+     * Sections of the form's classes, for the section field that follows the chosen class.
+     *
+     * @param  array<int, int|string>  $classIds
+     * @return array<int, array{id: int, name: string, class_id: int}>
+     */
+    private function sectionsOfClasses(array $classIds): array
+    {
+        return Section::query()->active()->whereIn('class_id', $classIds)->orderBy('name')
+            ->get(['id', 'name', 'class_id'])
+            ->map(fn (Section $s) => ['id' => $s->id, 'name' => $s->name, 'class_id' => $s->class_id])
+            ->all();
     }
 }
