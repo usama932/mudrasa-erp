@@ -173,3 +173,26 @@ test('the examiner sheet does not show which class a student is in', function ()
     // The class teacher's sheets keep the class.
     $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'class']))->assertOk()->assertSee('Secret Class Name');
 });
+
+test('the examiner remarks sheet lists name and father name by category, without the class', function () {
+    $class = \Modules\SchoolManagement\Models\SchoolClass::factory()->create(['name' => 'Secret Class Name']);
+    foreach ([['Hamza', 'Bilal', 10], ['Umar', 'Usman', 25]] as [$name, $father, $paras]) {
+        Student::factory()->create(['student_name' => $name, 'father_name' => $father, 'class_id' => $class->id, 'campus_id' => $class->campus_id, 'para_quantity' => $paras, 'enrollment_status' => 'enrolled']);
+    }
+
+    $teacher = User::factory()->create();
+    $teacher->givePermissionTo('school_exam.marks');
+    $this->actingAs($teacher);
+
+    $html = $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'remarks']))->assertOk()
+        ->assertSee(bi('Examiner Remarks Sheet'))->assertSee('Hamza')->assertSee('Bilal')->assertSee('Umar')->assertSee('Usman')
+        ->assertDontSee('Secret Class Name')->getContent();
+    // One page per category here, and three remark lines under every student.
+    expect(substr_count($html, '<section class="page">'))->toBe(2)
+        ->and(substr_count($html, '<div class="lines">'))->toBe(2)
+        ->and(substr_count($html, '<div></div>'))->toBe(4);
+
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'remarks', 'category_id' => $this->cat[13]]))->assertOk()
+        ->assertSee('Hamza')->assertDontSee('Umar');
+    $this->actingAs($this->admin)->get(route('school.hifz-exams.paper', $this->exam->id))->assertOk()->assertSee(bi('Examiner Remarks Sheet'));
+});

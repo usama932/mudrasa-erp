@@ -733,6 +733,8 @@ return [
     'No subject is on the paper. Tick "On the paper" in the exam setup.' => 'پرچے میں کوئی مضمون نہیں۔ ترتیب میں "پرچے میں" پر نشان لگائیں۔',
     'Save first, then print.' => 'پہلے محفوظ کریں، پھر پرنٹ کریں۔',
     'Examiner Signature' => 'دستخط ممتحن',
+    'Examiner Remarks Sheet' => 'رائے ممتحن شیٹ',
+    'Examiner Name' => 'نام ممتحن',
 
     // Hifz exam results, cards and sheets
     'Gardan' => 'گردان',
