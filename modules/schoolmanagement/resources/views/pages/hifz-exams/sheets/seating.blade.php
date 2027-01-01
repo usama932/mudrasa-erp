@@ -20,7 +20,7 @@
             <div class="head">
                 <img src="{{ asset($letterhead['banner']) }}" alt="{{ config('receipt.title_text') }}">
                 {{ bi('Seating List') }} — {{ $exam->name }}
-                <small>{{ bi('Category') }}: <span class="ltr">{{ $paper['category'] }}</span> · {{ bi('Students') }}: {{ $paper['students']->count() }}</small>
+                <small>{{ bi('Seat') }} {{ $paper['seat'] }} · {{ bi('Category') }}: <span class="ltr">{{ $paper['category'] }}</span> · {{ bi('Students') }}: {{ $paper['students']->count() }}</small>
             </div>
             <table>
                 <thead>
@@ -41,7 +41,7 @@
                             <td>{{ $student['father'] }}</td>
                             <td>{{ $student['class'] }}</td>
                             <td class="num">{{ $student['paras'] }}@if ($student['para_detail'])<br><small>{{ $student['para_detail'] }}</small>@endif</td>
-                            <td class="num"><strong>{{ $student['seat'] }}</strong></td>
+                            <td></td>
                         </tr>
                     @endforeach
                 </tbody>

@@ -218,26 +218,24 @@ test('the remarks sheet puts the same students on each page as the exam sheet', 
         ->and($pages('remarks'))->toBe($pages('exam'));
 });
 
-test('desk labels carry one seat number per student, running on through the categories', function () {
-    $class = \Modules\SchoolManagement\Models\SchoolClass::factory()->create(['name' => 'Secret Class Name']);
-    foreach ([['Ali', 25], ['Bakr', 5], ['Dawood', 8]] as [$name, $paras]) {
-        Student::factory()->create(['student_name' => $name, 'father_name' => $name . ' Sr', 'class_id' => $class->id, 'campus_id' => $class->campus_id, 'para_quantity' => $paras, 'enrollment_status' => 'enrolled']);
-    }
+test('each category gets a landscape seat label for its examiner', function () {
+    $class = \Modules\SchoolManagement\Models\SchoolClass::factory()->create();
+    Student::factory()->create(['student_name' => 'Bakr', 'class_id' => $class->id, 'campus_id' => $class->campus_id, 'para_quantity' => 5, 'enrollment_status' => 'enrolled']);
     $teacher = User::factory()->create();
     $teacher->givePermissionTo('school_exam.marks');
     $this->actingAs($teacher);
 
+    // Every category gets its sign, even one with no students yet: seat 1, 2, 3 … in category order.
+    $categories = HifzExamCategory::query()->count();
     $html = $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'labels']))->assertOk()
-        ->assertSee(bi('Seat'))->assertSee('Ali Sr')->assertDontSee('Secret Class Name')->getContent();
-    // Category 1–13 first (Bakr, Dawood), then 1–27 (Ali): seats 1, 2, 3, one category per page.
-    expect(substr_count($html, '<section class="page">'))->toBe(2)
-        ->and(preg_match_all('/<div class="seat"><span>[^<]+<\/span><strong>(\d+)<\/strong>/', $html, $m))->toBe(3)
-        ->and($m[1])->toBe(['1', '2', '3'])
-        ->and(strpos($html, '>Bakr<'))->toBeLessThan(strpos($html, '>Ali<'));
+        ->assertSee(bi('Examiner seat'))->assertSee('1–13')->assertDontSee('Bakr')->getContent();
+    preg_match_all('/<div class="seat"><span>[^<]+<\/span><strong>(\d+)<\/strong>/', $html, $m);
+    expect(substr_count($html, '<section class="page">'))->toBe($categories)
+        ->and($m[1])->toBe(array_map('strval', range(1, $categories)));
 
-    // A print of one category keeps the seat numbers, and the seating list shows the same ones.
-    $one = $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'labels', 'category_id' => $this->cat[27]]))->assertOk()->getContent();
-    expect(preg_match_all('/<strong>(\d+)<\/strong>/', $one, $m))->toBe(1)->and($m[1])->toBe(['3']);
-    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'seating']))->assertOk()
-        ->assertSee('<td class="num"><strong>3</strong></td>', false);
+    // One category keeps its own seat number, and the seating list names the same seat.
+    $second = HifzExamCategory::query()->orderBy('to_para')->orderByDesc('from_para')->skip(1)->first();
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'labels', 'category_id' => $second->id]))->assertOk()
+        ->assertSee('<strong>2</strong>', false)->assertDontSee('<strong>1</strong>', false);
+    $this->get(route('school.hifz-exams.sheets', [$this->exam->id, 'seating']))->assertOk()->assertSee(bi('Seat') . ' 1 ·');
 });

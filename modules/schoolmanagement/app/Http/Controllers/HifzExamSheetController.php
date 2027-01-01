@@ -6,7 +6,6 @@ namespace Modules\SchoolManagement\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Collection;
 use Modules\SchoolManagement\Models\HifzExam;
 use Modules\SchoolManagement\Services\HifzExamPaperService;
 use Modules\SchoolManagement\Services\HifzExamService;
@@ -16,7 +15,7 @@ use Modules\SchoolManagement\Services\SchoolScopeService;
 /**
  * Blank sheets to print before a hifz exam: the examiner's sheet, the class
  * teacher's entry sheet, the class-wise exam sheet, the seating list, the
- * examiner's remarks sheet, the desk labels and the category overview.
+ * examiner's remarks sheet, the examiners' seat labels and the category overview.
  */
 class HifzExamSheetController extends SchoolManagementController
 {
@@ -41,21 +40,19 @@ class HifzExamSheetController extends SchoolManagementController
 
         $classId = $request->integer('class_id') ?: null;
         $categoryId = $request->integer('category_id') ?: null;
-        $roster = $this->exams->roster($model, $campusId);
-        $allPapers = $this->papers->papers($model);
-        $seats = self::seatNumbers($allPapers, $roster);
-        $rows = $roster
-            ->map(fn ($row) => $row + ['seat' => $seats[$row['id']] ?? null])
+        $rows = $this->exams->roster($model, $campusId)
             ->when($classId, fn ($r) => $r->where('class_id', $classId))
             ->when($categoryId, fn ($r) => $r->where('category_id', $categoryId));
 
         $blank = $request->boolean('blank');
         $byCategory = $rows->groupBy('category_id');
-        $papers = $allPapers
+        $papers = $this->papers->papers($model)
+            // One examiner sits for each category: seat 1 for the first category, and so on.
+            ->values()->map(fn ($paper, $i) => $paper + ['seat' => $i + 1])
             ->when($categoryId, fn ($p) => $p->where('category_id', $categoryId))
             // A blank sheet has four empty places for students whose name is written by hand.
             ->map(fn ($paper) => $paper + ['students' => $blank ? collect([null, null, null, null]) : $byCategory->get($paper['category_id'], collect())])
-            ->when($type !== 'overview', fn ($p) => $p->filter(fn ($paper) => $paper['students']->isNotEmpty()))
+            ->when(! in_array($type, ['overview', 'labels'], true), fn ($p) => $p->filter(fn ($paper) => $paper['students']->isNotEmpty()))
             // The examiner's sheet and the remarks sheet break pages at the same students, so their pages match.
             ->map(fn ($paper) => $paper + ['per_page' => self::studentsPerPage($paper)])
             ->values();
@@ -70,24 +67,6 @@ class HifzExamSheetController extends SchoolManagementController
             'withoutParas' => $categoryId ? 0 : $rows->whereNull('category_id')->count(),
             'letterhead' => HifzExamSetupService::letterhead($model->campus?->name ?? $rows->first()['campus'] ?? null),
         ]);
-    }
-
-    /**
-     * Seat numbers run through the whole exam, category after category, so no
-     * two students share one and a print of one class or category keeps them.
-     *
-     * @return array<int, int> seat number by student id
-     */
-    private static function seatNumbers(Collection $papers, Collection $roster): array
-    {
-        $seats = [];
-        foreach ($papers as $paper) {
-            foreach ($roster->where('category_id', $paper['category_id']) as $row) {
-                $seats[$row['id']] = count($seats) + 1;
-            }
-        }
-
-        return $seats;
     }
 
     /**

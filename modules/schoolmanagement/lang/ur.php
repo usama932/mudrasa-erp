@@ -736,6 +736,7 @@ return [
     'Examiner Remarks Sheet' => 'رائے ممتحن شیٹ',
     'Examiner Name' => 'نام ممتحن',
     'Desk Labels' => 'نشست کے لیبل',
+    'Examiner seat' => 'نشستِ ممتحن',
     'Seat' => 'نشست',
 
     // Hifz exam results, cards and sheets
