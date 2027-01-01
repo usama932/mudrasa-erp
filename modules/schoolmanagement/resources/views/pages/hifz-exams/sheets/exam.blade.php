@@ -51,9 +51,7 @@
 @section('content')
     @forelse ($papers as $paper)
         @php
-            // Long question text needs taller blocks, so fewer students fit on a page.
-            $longest = collect($paper['subjects'])->flatMap(fn ($s) => array_column($s['questions'], 'text'))->max(fn ($t) => mb_strlen($t)) ?? 0;
-            $perPage = $longest > 130 ? 2 : ($longest > 60 ? 3 : 4);
+            $perPage = $paper['per_page'];
             $pages = $paper['students']->values()->chunk($perPage);
         @endphp
 

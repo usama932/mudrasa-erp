@@ -152,6 +152,7 @@
                 <a :href="sheetUrl('class')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Class Exam Sheet') }}</a>
                 <a :href="sheetUrl('entry')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Teacher Entry Sheet') }}</a>
                 <a :href="sheetUrl('seating')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Seating List') }}</a>
+                <a :href="sheetUrl('labels')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Desk Labels') }}</a>
                 <a :href="sheetUrl('overview')" target="_blank" rel="noopener" class="btn btn-default">{{ bi('Category Overview') }}</a>
             </div>
             <p x-show="unsaved" class="text-sm text-amber-600 dark:text-amber-400">{{ bi('Save first, then print.') }}</p>

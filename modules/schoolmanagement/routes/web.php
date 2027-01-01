@@ -119,7 +119,7 @@ Route::middleware(['auth', 'verified'])
             Route::post('{exam}/apply-setup', [HifzExamController::class, 'applySetup'])->name('apply-setup');
             Route::get('{exam}/paper', [HifzExamPaperController::class, 'edit'])->name('paper');
             Route::put('{exam}/paper', [HifzExamPaperController::class, 'update'])->name('paper.update');
-            Route::get('{exam}/sheets/{type}', [HifzExamSheetController::class, 'show'])->whereIn('type', ['exam', 'entry', 'class', 'seating', 'overview', 'remarks'])->name('sheets');
+            Route::get('{exam}/sheets/{type}', [HifzExamSheetController::class, 'show'])->whereIn('type', ['exam', 'entry', 'class', 'seating', 'overview', 'remarks', 'labels'])->name('sheets');
             Route::get('{exam}/results', [HifzExamController::class, 'results'])->name('results');
             Route::get('{exam}/print', [HifzExamController::class, 'print'])->name('print');
             Route::get('{exam}/cards', [HifzExamController::class, 'cards'])->name('cards');

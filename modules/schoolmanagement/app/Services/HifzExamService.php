@@ -46,6 +46,7 @@ class HifzExamService
             ->when($studentIds !== null, fn ($q) => $q->whereKey($studentIds))
             ->orderBy('class_id')
             ->orderBy('student_name')
+            ->orderBy('id')   // students with the same name keep one order on every sheet
             ->with('campus:id,name')
             ->get(['id', 'campus_id', 'student_name', 'father_name', 'admission_no', 'class_id', 'para_quantity', 'para_detail'])
             ->toBase()

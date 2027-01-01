@@ -1,10 +1,5 @@
 @extends('schoolmanagement::layouts.print-page')
 
-@php
-    // Six students fit on one A4 page with three lines each for the examiner.
-    $perPage = 6;
-@endphp
-
 @section('title', bi('Examiner Remarks Sheet') . ' — ' . $exam->name)
 @section('page_size', 'A4 portrait')
 {{-- A small margin keeps the borders inside what any printer can print, so it prints at 100%. --}}
@@ -24,7 +19,7 @@
     .head { text-align: center; border-bottom: 2px solid #000; padding-bottom: 1mm; margin-bottom: 3mm; font-size: 13px; line-height: 2; }
     .head img { height: 13mm; display: block; margin: 0 auto; max-width: 100%; }
     .tag { display: inline-block; border: 1px solid #000; border-radius: 10px; padding: 0 10px; margin-inline-start: 8px; }
-    .blocks { flex: 1; display: grid; grid-template-rows: repeat({{ $perPage }}, 1fr); gap: 2.5mm; min-height: 0; }
+    .blocks { flex: 1; display: grid; grid-template-rows: repeat(var(--per-page), 1fr); gap: 2.5mm; min-height: 0; }
     .block { border: 1px solid #000; border-radius: 6px; padding: 1.5mm 3mm; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
     .who { display: flex; gap: 4mm; align-items: baseline; border-bottom: 1px solid #000; padding-bottom: 1mm; font-size: 12px; line-height: 2; }
     .who .num { font-weight: 700; }
@@ -45,7 +40,8 @@
 
 @section('content')
     @forelse ($papers as $paper)
-        @foreach ($paper['students']->values()->chunk($perPage) as $page)
+        {{-- Same students on each page as the examiner's sheet, so the two pages go together. --}}
+        @foreach ($paper['students']->values()->chunk($paper['per_page']) as $page)
             <section class="page">
                 <div class="head">
                     <img src="{{ asset($letterhead['banner']) }}" alt="{{ config('receipt.title_text') }}">
@@ -53,7 +49,7 @@
                     <span class="tag">{{ bi('Category') }}: {{ bi('Para') }} <span class="ltr">{{ $paper['category'] }}</span></span>
                 </div>
                 {{-- No class on this sheet: the examiner should not know which class a student is in. --}}
-                <div class="blocks">
+                <div class="blocks" style="--per-page: {{ $paper['per_page'] }}">
                     @foreach ($page as $index => $student)
                         <article class="block">
                             <div class="who">

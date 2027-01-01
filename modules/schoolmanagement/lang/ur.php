@@ -735,6 +735,8 @@ return [
     'Examiner Signature' => 'دستخط ممتحن',
     'Examiner Remarks Sheet' => 'رائے ممتحن شیٹ',
     'Examiner Name' => 'نام ممتحن',
+    'Desk Labels' => 'نشست کے لیبل',
+    'Seat' => 'نشست',
 
     // Hifz exam results, cards and sheets
     'Gardan' => 'گردان',
