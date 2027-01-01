@@ -17,11 +17,10 @@
     .body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4mm; color: #1a365d; }
     .kind { font-size: 22px; font-weight: 600; letter-spacing: .5px; color: #4a5568; line-height: 1.6; }
     .seat { display: flex; align-items: center; gap: 8mm; line-height: 1; }
-    .seat span { font-size: 64px; font-weight: 700; }
-    .seat strong { font-size: 150px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
+    .seat span { font-size: 96px; font-weight: 700; }
+    .seat strong { font-size: 220px; font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
     .cat { border: 2px solid #1a365d; border-radius: 5mm; padding: 1mm 12mm; font-size: 34px; font-weight: 700; line-height: 1.8; }
     .facts { font-size: 17px; color: #4a5568; line-height: 1.8; }
-    .foot { display: flex; justify-content: space-between; gap: 10mm; border-top: 1px solid #cbd5e0; margin: 0 8mm; padding: 3mm 0 4mm; font-size: 15px; line-height: 2; }
     .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
     @media print {
         .page { margin: 0; width: 100%; height: 197mm; padding: 0; }
@@ -44,10 +43,6 @@
                     <div class="seat"><span>{{ bi('Seat') }}</span><strong>{{ $paper['seat'] }}</strong></div>
                     <div class="cat">{{ bi('Category') }}: {{ bi('Para') }} <span class="ltr">{{ $paper['category'] }}</span></div>
                     <div class="facts">{{ bi('Students') }}: {{ $paper['students']->count() }} · {{ bi('Total Marks') }}: {{ $paper['total'] }}</div>
-                </div>
-                <div class="foot">
-                    <span>{{ bi('Examiner Name') }}: ______________________________</span>
-                    <span>{{ bi('Examiner Signature') }}: ______________________</span>
                 </div>
             </article>
         </section>
